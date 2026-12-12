@@ -1,0 +1,12 @@
+# Firmware and binary dumps — never commit these
+*.bin
+*.img
+*.rom
+*.dump
+*.flash
+*.backup
+
+# Local generated files
+*.tmp
+*.log
+.DS_Store
