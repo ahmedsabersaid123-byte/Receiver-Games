@@ -34,7 +34,7 @@ The current portable launcher already implements:
 - remote learning state machine;
 - game drawing through the abstract HAL.
 
-However, the launcher currently owns its own event loop and display. It is not yet callable from the stock Qmax launcher. The target HAL remains an unimplemented requirements document.
+The launcher now has a callable host bridge in `integration/receiver_games.c`. The host app supplies its HAL with `receiver_games_bind_hal()`, forwards decoded remote events, calls the periodic tick and render functions, and resumes the stock UI when BACK exits. This is a software integration seam only; it is not yet linked to Qmax's actual application or hardware APIs.
 
 ## Integration work required
 
@@ -63,4 +63,6 @@ However, the launcher currently owns its own event loop and display. It is not y
 
 ## Current result
 
-This document records the selected UX and the actual integration requirements. No Qmax firmware has been modified, no target executable has been built, and no game has been run on the receiver. The next technical gate is exact V3.55 ROOT/KERNEL inventory plus proof of a stock-app action hook.
+The portable game launcher is now callable from a host application through `integration/receiver_games.h`. The exact call sequence and host-loop pseudocode are documented in `integration/QMAX_HOST_INTEGRATION.md`. The host bridge has host-side tests, including injected HAL callbacks and return-to-stock-UI behavior.
+
+Still not complete: no Qmax stock-app hook has been identified, no Qmax OSD/remote HAL has been implemented, no target executable has been linked, no exact-revision runtime ABI has been confirmed, and no game has been run on the receiver. No firmware has been modified. The next hard dependency is the exact Qmax V3.55 app interface (source/SDK or reliable API/symbol documentation), not another keymap edit.
