@@ -1,8 +1,30 @@
+# Receiver Games host tests and compile-only cross-build.
 CC ?= gcc
-SRC = launcher/launcher.c games/snake/snake.c games/tetris/tetris.c source/common/ir_learn.c
+CROSS ?=
+CFLAGS ?= -Os -std=c99 -Wall -Wextra
+CORE_SRC = launcher/launcher.c games/snake/snake.c games/tetris/tetris.c source/common/ir_learn.c
+
+.PHONY: test host-objects target-objects clean
+
 test:
 	sh tools/run_tests.sh
-# Cross build: requires a C-SKY toolchain matching the device ABI (NOT verified; none was available).
-# make target CROSS=csky-abiv2-elf-
-target:
-	$(CROSS)gcc -Os -std=c99 -c $(SRC)
+
+host-objects:
+	mkdir -p build/host
+	$(CC) $(CFLAGS) -c launcher/launcher.c -o build/host/launcher.o
+	$(CC) $(CFLAGS) -c games/snake/snake.c -o build/host/snake.o
+	$(CC) $(CFLAGS) -c games/tetris/tetris.c -o build/host/tetris.o
+	$(CC) $(CFLAGS) -c source/common/ir_learn.c -o build/host/ir_learn.o
+
+# This only compiles portable logic objects. It does NOT create a receiver executable
+# or firmware image; a verified device HAL and exact C-SKY ABI/toolchain are still missing.
+target-objects:
+	@test -n "$(CROSS)" || { echo "Set CROSS to the verified C-SKY compiler prefix; no default compiler is assumed."; exit 2; }
+	mkdir -p build/target
+	$(CROSS)gcc $(CFLAGS) -c launcher/launcher.c -o build/target/launcher.o
+	$(CROSS)gcc $(CFLAGS) -c games/snake/snake.c -o build/target/snake.o
+	$(CROSS)gcc $(CFLAGS) -c games/tetris/tetris.c -o build/target/tetris.o
+	$(CROSS)gcc $(CFLAGS) -c source/common/ir_learn.c -o build/target/ir_learn.o
+
+clean:
+	rm -rf build

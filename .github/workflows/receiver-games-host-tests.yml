@@ -1,0 +1,19 @@
+name: Receiver Games host tests
+
+on:
+  push:
+    paths:
+      - "deliverables/Receiver_Games_Final/**"
+      - ".github/workflows/receiver-games-host-tests.yml"
+  pull_request:
+    paths:
+      - "deliverables/Receiver_Games_Final/**"
+      - ".github/workflows/receiver-games-host-tests.yml"
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run host logic tests
+        run: make -C deliverables/Receiver_Games_Final test
