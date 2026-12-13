@@ -89,9 +89,10 @@
 
 ## C-SKY cross-build pipeline – 2026-12-13
 
-- Added `.github/workflows/csky-cross-build.yml` on branch `ci/csky-cross-build`.
-- Workflow clones `Vincenzo-Petrolo/gx6605s_revival`, selects `csky_gx6605s_fbcon_br_defconfig`, and asks Buildroot to generate its internal C-SKY/uClibc toolchain.
-- The workflow locates the generated C-SKY compiler, checks its target triple, cross-compiles `games/fb-snake.c`, and verifies the ELF header identifies C-SKY.
-- The artifact is limited to the Snake executable and build metadata. The workflow does not upload the development-board `usb.img`, does not create a Qmax firmware image, and does not write to any receiver storage.
-- Added `docs/CSKY_CROSS_BUILD.md` with the run procedure and interpretation of results.
-- The cross-build workflow has been added but has not yet completed; its success must be verified from the Actions run before claiming a C-SKY binary exists.
+- The first Buildroot-internal toolchain route failed before cross-compilation: archived host-m4/gnulib sources are incompatible with the current Ubuntu runner. The latest failure was `freadahead.c:92`; no C-SKY game binary was produced by those runs.
+- Switched `.github/workflows/csky-cross-build.yml` on branch `ci/csky-cross-build` to the C-SKY external toolchain package referenced by the GX6605S Buildroot source.
+- Toolchain archive: `csky-linux-tools-x86_64-uclibc-linux-4.9.56-20171205.tar.gz`, from the `c-sky/tools` repository. The Buildroot reference provides SHA-256 `2988cf692b3513aad0fed254093ca64cdd0eae6b2e98d90ffa9a685daef6a7f6`; the workflow checks it before extraction.
+- This package is the CK610 / C-SKY ABI V1 toolchain family according to the reference Buildroot makefile. This is an architecture/toolchain match to the GX6605S development reference, not proof of the Qmax board's complete software ABI or runtime compatibility.
+- New workflow commit: `0d5a014b5a6c19b84226b0e01cf55a7514e58720`. The GitHub connector did not return a workflow run for this commit yet, so the new pipeline is not validated and no C-SKY binary is claimed.
+- If the workflow passes, it will upload only the Snake ELF and compiler/build metadata. It will not create a Qmax firmware image or write to receiver storage.
+- Qmax HDMI/framebuffer, USB, IR/evdev, and boot path remain unverified. Do not merge PR #2 or attempt receiver installation based only on a successful compiler check.
