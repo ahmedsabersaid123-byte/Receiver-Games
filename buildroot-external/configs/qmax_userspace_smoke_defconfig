@@ -1,0 +1,18 @@
+# Receiver Games userspace cross-build only.
+# C-SKY CK610 is selected from the SoC-family reference; no Qmax kernel/DTS is built.
+BR2_csky=y
+BR2_ck610=y
+
+# Keep the target userspace headers compatible with the known C-SKY 4.9 ecosystem.
+BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_4_9=y
+
+# Buildroot internal toolchain with uClibc; the application is C-only.
+BR2_TOOLCHAIN_BUILDROOT=y
+BR2_TOOLCHAIN_BUILDROOT_UCLIBC=y
+BR2_TOOLCHAIN_BUILDROOT_LIBC="uclibc"
+
+BR2_PACKAGE_BUSYBOX=y
+BR2_PACKAGE_RECEIVER_GAMES=y
+
+# Produce a rootfs archive for inspection, not a bootable disk image.
+BR2_TARGET_ROOTFS_TAR=y
