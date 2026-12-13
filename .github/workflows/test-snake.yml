@@ -1,0 +1,19 @@
+name: Snake core tests
+
+on:
+  push:
+    branches: [qmax-port-prep]
+    paths:
+      - "apps/receiver-games/**"
+      - ".github/workflows/test-snake.yml"
+  pull_request:
+    paths:
+      - "apps/receiver-games/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test Snake core
+        run: make -C apps/receiver-games/core test
