@@ -33,6 +33,9 @@ jobs:
           # Some archived Buildroot mirrors lose executable mode bits on helper scripts.
           chmod +x buildroot-src/support/scripts/br2-external
           test -x buildroot-src/support/scripts/br2-external
+          mkdir -p buildroot-src/output
+          (cd buildroot-src && bash support/scripts/br2-external -m -o output/.br-external.mk)
+          test -f buildroot-src/output/.br-external.mk
           make -C buildroot-src csky_gx6605s_fbcon_br_defconfig
           make -C buildroot-src -j2 toolchain
 
