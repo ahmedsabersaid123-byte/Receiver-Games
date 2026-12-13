@@ -5,6 +5,7 @@ This external tree adds the Receiver Games userspace package to a Buildroot chec
 ## Contents
 - `external.desc`, `Config.in`, `external.mk`: Buildroot external-tree metadata.
 - `package/receiver-games/`: package recipe that cross-compiles and installs the framebuffer app to `/usr/bin/receiver-games`.
+- `apps/receiver-games/LICENSE`: MIT license for the application source.
 - `board/qmax/mst999-h2-mini/`: Qmax board bring-up notes and a generic Linux feature fragment.
 
 ## Attach to Buildroot
