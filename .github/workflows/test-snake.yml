@@ -3,11 +3,13 @@ on:
   push:
     branches: [qmax-port-prep]
     paths:
-      - "apps/receiver-games/**"\n      - "buildroot-external/**"
+      - "apps/receiver-games/**"
+      - "buildroot-external/**"
       - ".github/workflows/test-snake.yml"
   pull_request:
     paths:
       - "apps/receiver-games/**"
+      - "buildroot-external/**"
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -19,3 +21,9 @@ jobs:
         run: make -C apps/receiver-games/platform
       - name: Clean generated executable
         run: make -C apps/receiver-games/platform clean
+      - name: Validate Buildroot external tree metadata
+        run: |
+          test -f buildroot-external/external.desc
+          test -f buildroot-external/package/receiver-games/receiver-games.mk
+          test -f buildroot-external/configs/qmax_userspace_smoke_defconfig
+          bash -n buildroot-external/scripts/build-userspace-smoke.sh
