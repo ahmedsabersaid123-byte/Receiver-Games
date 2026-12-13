@@ -40,3 +40,11 @@ The workflow also runs when files under `games/` or the workflow itself change.
 - It does not write to or modify the receiver.
 
 The workflow uploads only the game executable and build metadata. It does not upload a development-board image and does not flash any storage device.
+
+
+## Latest run and fallback investigation
+
+- Run #5 (`49057173871`) failed at the archive download with HTTP 404. No compiler was executed and no C-SKY ELF was produced.
+- The referenced archive is no longer present in the current `c-sky/tools` repository, so the workflow's current download URL is stale.
+- A separate GX/NationalChip project, `McMCCRU/minisatip-gx`, documents the vendor PPA package `csky-linux-tools-uclibc-2.8.01` and the compiler command `csky-linux-gcc` for `--host=csky-linux`. This is a promising GX ecosystem lead, not a verified available package or successful build. It must be checked in CI before replacing the workflow's toolchain source.
+- Do not use an unverified compiler archive or publish a target binary until its provenance, target triple, and ELF machine are checked.
