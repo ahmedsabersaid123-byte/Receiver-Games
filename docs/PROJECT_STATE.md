@@ -274,3 +274,13 @@ Important limits:
 - No Qmax-specific DTS, DRAM initialization, HDMI registers, IR IRQ/MMIO/clocks, bootloader config, or flash-write recipe has been added. This is intentional.
 - No Qmax defconfig or bootable image exists yet. The reference GX6605S dev-board defconfig/DTS is not used as a substitute.
 - Next technical gate: select/pin a reproducible Buildroot+C-SKY toolchain source, then obtain Qmax-specific memory/display/IR data from the exact board or matching firmware/source. Only then can a Qmax kernel and temporary-boot test image be produced.
+
+
+### C-SKY userspace cross-build preparation — 2026-12-13
+
+- Reviewed C-SKY Buildroot `master_backup` at pinned commit `a6436748da8ece8865971fd303aa43c41d436294` (2019-08-22).
+- Its reference GX6605S DTS declares 64 MiB RAM at `0x10000000`, EHCI/OHCI, UART and GPIO buttons. These are development-board values only and were not copied into Qmax files.
+- Added `buildroot-external/configs/qmax_userspace_smoke_defconfig`: C-SKY CK610 + uClibc + Linux 4.9 headers + Receiver Games package + rootfs tar. It deliberately does not enable the kernel.
+- Added `buildroot-external/scripts/build-userspace-smoke.sh`, pinned to the C-SKY Buildroot commit, to build the C-SKY userspace package on a Linux build host.
+- This smoke build has not yet been executed. No C-SKY target binary has been generated or run on Qmax.
+- Updated CI to syntax-check the helper script and validate required external-tree files in addition to the native host compile/tests.
