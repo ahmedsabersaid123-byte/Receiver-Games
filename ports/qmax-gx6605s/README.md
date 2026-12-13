@@ -46,3 +46,19 @@ The first Qmax-specific port should be isolated and should:
 This branch records the port plan and the source-level blockers. It intentionally contains no guessed DRAM values, no flash writer, and no purported firmware binary.
 
 A complete image cannot honestly be called ready until the board configuration and a non-destructive loading path are confirmed and a reproducible cross-build succeeds. A successful compile alone would still not prove that the image boots on the receiver.
+
+
+## Remote-first control requirement
+
+The original Qmax receiver remote is the required primary controller. USB keyboard/gamepad support is optional and must not block startup or gameplay when absent.
+
+Planned input flow:
+- Bring up a verified Qmax-compatible IR receiver driver and expose raw received codes for diagnostics.
+- Provide an IR test page that displays the actual received code; do not assume a protocol or copy a keymap from a visually similar remote.
+- Before first gameplay, run a controller calibration wizard: prompt for a logical action, capture a remote press, display the captured code, ask for a second press to confirm, then persist the mapping.
+- Store a global default mapping and allow per-game overrides. Games consume logical actions through a common input layer rather than hard-coding IR scancodes.
+- Handle IR repeat behavior separately from keyboard key-up/down semantics.
+
+## Non-destructive bring-up policy
+
+Do not format, erase, or reflash the receiver's original firmware during development. First investigate and, if confirmed on this exact Qmax board revision, test a USB-boot or temporary-loading path that leaves internal SPI untouched. The C-SKY development-board USB-boot documentation is not proof that Qmax supports the same behavior. If no temporary path is proven, stop and establish a verified backup and recovery procedure before considering any persistent installation. No guessed board configuration or development-board image may be flashed.
