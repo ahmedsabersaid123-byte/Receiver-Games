@@ -1,0 +1,7 @@
+config BR2_PACKAGE_RECEIVER_GAMES
+	bool "receiver-games"
+	depends on BR2_USE_MMU
+	help
+	  Lightweight Linux framebuffer game menu and Snake game for Receiver Games.
+	  Requires a working framebuffer device and Linux evdev input devices at runtime.
+	  This package does not provide Qmax-specific kernel or device-tree support.
