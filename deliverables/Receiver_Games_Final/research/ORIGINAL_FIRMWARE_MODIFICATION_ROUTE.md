@@ -74,3 +74,30 @@ The Qmax firmware's reported partition layout is compatible in broad shape with 
 - Strong family-level lead: GX6605S firmware may use an eCos application in a compressed KERNEL/ROMFS partition and CRAMFS ROOT for UI resources.
 - Not yet achieved: successful lossless repack of this exact Qmax V3.55 file; confirmed launcher resource format; confirmed eCos/app ABI; executable loading; working Snake/Tetris on the receiver.
 - No modified firmware is supplied by this research note.
+
+
+## Second reverse-engineering lead: KERNEL may be LZMA-wrapped eCos, not encrypted
+
+A reverse-engineering discussion for another GX6605 firmware reports this sequence:
+- unpack the firmware into BOOT/KERNEL/ROOT/etc.;
+- remove an 8-byte KERNEL wrapper/header;
+- the remaining payload is LZMA-decompressed;
+- the decompressed payload is still an eCos application image, not a normal Linux executable.
+
+This is consistent with the separate GX6605S dumps that identify `ecos.bin.lzma` inside a ROMFS KERNEL partition. It offers a concrete explanation for why the Qmax KERNEL looked high-entropy and lacked an obvious filesystem signature: the compression stream may be nested behind a vendor header. It is **not yet confirmed** for Qmax V3.55.
+
+References:
+- https://reverseengineering.stackexchange.com/questions/21298/how-to-extract-dvb-firmware-bin-file/27799
+- https://falconskytechpk.com/gx6605s-all-versions-dump
+
+This changes the investigation priority: inspect the KERNEL's own container/header and search for ROMFS/LZMA structure before calling it encrypted. The earlier entropy observation alone cannot distinguish encryption from compressed data.
+
+## What this means for the games
+
+The best near-term possibility is not to replace the receiver's OS:
+1. Preserve the stock bootloader and eCos application.
+2. Understand whether the stock eCos application reads UI resources and key maps from ROOT/THEME.
+3. Find whether it has an existing game/app module mechanism, or a documented way to register another eCos task/module.
+4. If no extension interface exists, a game would require a carefully scoped change to the eCos application itself; changing only ROOT can alter the look/menu resources but cannot create executable game behavior.
+
+A visual-only menu prototype and a functioning game are separate milestones. We should not claim the latter from a successful ROOT repack.
