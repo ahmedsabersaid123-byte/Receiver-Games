@@ -24,3 +24,12 @@ The package source is taken locally from this repository's `apps/receiver-games`
 ## Critical target limitation
 
 This is **not a complete Qmax defconfig and does not create a Qmax-bootable image**. The C-SKY GX6605S development-board defconfig/DTS is not reused as a Qmax board definition. Qmax DRAM, HDMI, USB, IR and bootloader details remain unverified. Do not flash any generated image to the receiver.
+
+## C-SKY userspace smoke build
+
+A pinned userspace-only build configuration and helper script are included:
+- Buildroot source commit: `a6436748da8ece8865971fd303aa43c41d436294` from `c-sky/buildroot`.
+- Defconfig: `configs/qmax_userspace_smoke_defconfig`.
+- Run on a Linux build host with: `bash buildroot-external/scripts/build-userspace-smoke.sh`.
+
+This builds a C-SKY CK610 userspace/rootfs archive containing the app. It intentionally does not build a kernel, device tree, USB boot image, or Qmax firmware. It is a cross-compilation milestone only.
