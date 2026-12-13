@@ -1,5 +1,4 @@
-name: Snake core tests
-
+name: Receiver Games build tests
 on:
   push:
     branches: [qmax-port-prep]
@@ -9,11 +8,14 @@ on:
   pull_request:
     paths:
       - "apps/receiver-games/**"
-
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build and test Snake core
+      - name: Test Snake core
         run: make -C apps/receiver-games/core test
+      - name: Build framebuffer application
+        run: make -C apps/receiver-games/platform
+      - name: Clean generated executable
+        run: make -C apps/receiver-games/platform clean
