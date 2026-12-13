@@ -1,0 +1,69 @@
+name: C-SKY cross-build Snake
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "games/**"
+      - ".github/workflows/csky-cross-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  csky-cross-build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out Receiver Games
+        uses: actions/checkout@v4
+
+      - name: Install Buildroot host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential cpio file flex gawk             libncurses-dev libssl-dev rsync unzip wget python3 perl             patch gzip bzip2 xz-utils tar
+
+      - name: Fetch GX6605S Buildroot baseline
+        run: |
+          git clone --depth 1 https://github.com/Vincenzo-Petrolo/gx6605s_revival.git buildroot-src
+          git -C buildroot-src rev-parse HEAD | tee buildroot-commit.txt
+
+      - name: Generate the C-SKY Linux toolchain
+        run: |
+          make -C buildroot-src csky_gx6605s_fbcon_br_defconfig
+          make -C buildroot-src -j2 toolchain
+
+      - name: Cross-compile Snake for C-SKY
+        shell: bash
+        run: |
+          set -euo pipefail
+          compiler="$(find buildroot-src/output/host/bin -maxdepth 1 -name '*gcc' -print | grep -E 'csky.*gcc$' | head -n 1)"
+          test -n "$compiler"
+          target="$("$compiler" -dumpmachine)"
+          echo "Compiler: $compiler"
+          echo "Target: $target"
+          case "$target" in
+            *csky*) ;;
+            *) echo "Refusing non-C-SKY compiler: $target"; exit 1 ;;
+          esac
+          prefix="${compiler%gcc}"
+          make -C games clean all CROSS_COMPILE="$prefix"
+          readelf -h games/receiver-snake | tee elf-header.txt
+          grep -qi 'C-SKY' elf-header.txt
+          {
+            echo "Buildroot commit: $(cat buildroot-commit.txt)"
+            echo "Compiler target: $target"
+            "$compiler" --version | head -n 1
+            sha256sum games/receiver-snake
+          } > build-info.txt
+
+      - name: Upload C-SKY game binary (not a receiver firmware)
+        uses: actions/upload-artifact@v4
+        with:
+          name: receiver-snake-csky
+          path: |
+            games/receiver-snake
+            build-info.txt
+            elf-header.txt
+          if-no-files-found: error
+          retention-days: 14
