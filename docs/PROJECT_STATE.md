@@ -77,3 +77,20 @@
 - واجهة الاختبار ستعرض اسم الزر/scancode المستلم؛ ثم نربط الأسهم وOK وBack/Exit وMenu وأزرار اللعب. يجب التعامل مع IR repeat codes، إذ لا تتصرف كل أجهزة IR مثل لوحة المفاتيح من ناحية key-up.
 - USB keyboard/gamepad دعم إضافي لا يمنع الإقلاع عند عدم توصيله.
 - التقرير: [reports/qmax_remote_first_input_research_20261213.md](../reports/qmax_remote_first_input_research_20261213.md)
+
+
+## مصدر تعريف الريموت NationalChip IRR – 2026-12-13
+
+- عثرنا على كود مصدر فعلي لتعريف NationalChip IRR في مستودع Kernel عام: `jason-go/RDK-V-linux-4.9.y` داخل `drivers/misc/nationalchip/gx_irr`.
+- اسم خيار البناء هو `CONFIG_GX_IRR`، واسم توافق Device Tree هو `nationalchip,gx-irr`.
+- التعريف يسجل جهاز إدخال باسم `goxceed remote control` ويرسل أحداث أزرار Linux عبر input subsystem.
+- الكود يحتوي محللات لأكثر من تنسيق، منها NEC، لكن ده لا يثبت بروتوكول ريموت Qmax.
+- **نقطة مهمة:** الكود يعتمد على معامل `keymap`؛ لو خريطة الأزرار غير موجودة، تفعيل التعريف وحده لا يضمن أن الأزرار هتطلع كأحداث صالحة. لازم نجهز خريطة ونختبرها على الريموت الأصلي.
+- ملف Device Tree مرجعي `gemini_generic.dts` يحدد منطقة سجلات ومقاطعة وترددات لمستقبل IR. القيم دي خاصة باللوحة المرجعية وممنوع نسخها إلى Qmax قبل إثبات مطابقتها.
+- إعداد C-SKY `gx66xx_defconfig` يفعّل `CONFIG_INPUT_EVDEV=y`، وده مناسب لقراءة الأحداث من `/dev/input/event*`. إعداد USB HID لازم نفعّله صراحةً كميزة اختيارية؛ وجود EHCI/OHCI وحده لا يثبت دعم كيبورد أو يد USB.
+- قرارنا: ندرس نقل تعريف GX_IRR إلى فرع C-SKY المستخدم للمشروع، لكن لا نعتبره جاهزًا لـQmax. الريموت الأصلي يظل شرط قبول أساسي، مع شاشة اختبار للأزرار.
+- التقرير المحدث: [reports/qmax_remote_first_input_research_20261213.md](../reports/qmax_remote_first_input_research_20261213.md)
+- المصادر:
+  - https://github.com/jason-go/RDK-V-linux-4.9.y/tree/master/drivers/misc/nationalchip/gx_irr
+  - https://github.com/jason-go/RDK-V-linux-4.9.y/blob/master/arch/csky/boot/dts/gemini_generic.dts
+  - https://github.com/c-sky/linux-4.9.y/blob/master/arch/csky/configs/gx66xx_defconfig
