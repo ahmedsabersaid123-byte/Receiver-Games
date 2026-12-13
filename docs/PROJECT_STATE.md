@@ -94,3 +94,12 @@
   - https://github.com/jason-go/RDK-V-linux-4.9.y/tree/master/drivers/misc/nationalchip/gx_irr
   - https://github.com/jason-go/RDK-V-linux-4.9.y/blob/master/arch/csky/boot/dts/gemini_generic.dts
   - https://github.com/c-sky/linux-4.9.y/blob/master/arch/csky/configs/gx66xx_defconfig
+
+
+### تدقيق قابلية نقل تعريف IR – نتيجة إضافية
+
+- تم فحص ملف C-SKY الأصلي `arch/csky/boot/dts/gx6605s.dts`: يحتوي على EHCI/OHCI وأزرار GPIO للوحة التطوير، لكنه لا يحتوي على عقدة `gx_irr`.
+- عقدة IR التي وجدناها في `gemini_generic.dts` تابعة لمنصة باسم Gemini في مستودع NationalChip آخر؛ لا يجوز اعتبار عنوان السجلات أو IRQ أو الترددات فيها إعدادات GX6605S، فضلًا عن Qmax.
+- تعريف GX_IRR يستدعي `gx_chip_id_probe()`، والدالة موجودة في `gx_chip_id.c` في المستودع الآخر، لكن لم نجدها في فرع C-SKY upstream الذي نخطط للبناء عليه. مسار تعريف GX6605S في هذا المساعد يعتمد أيضًا على قيمة `chipid=0x6605` في bootargs.
+- النتيجة: وجدنا عائلة التعريف وسلوكه، لكن لا نملك حتى الآن Device Tree موثقًا لمستقبل IR على GX6605S/Qmax. لا نضيف عنوانًا أو مقاطعة أو ترددًا أو pin mux بالتخمين.
+- التقرير المحدث: [reports/qmax_remote_first_input_research_20261213.md](../reports/qmax_remote_first_input_research_20261213.md)
