@@ -67,3 +67,39 @@ The firmware builder repository README says its SAT>IP image has no video, remot
 - Holding a direction repeats smoothly without runaway navigation.
 - A USB keyboard, if attached, can optionally navigate the same menu.
 - No USB accessory is required to start or play the first game.
+
+
+## Newly found driver source and build requirements
+
+A separate public NationalChip kernel tree contains the actual driver source:
+
+- Driver directory: https://github.com/jason-go/RDK-V-linux-4.9.y/tree/master/drivers/misc/nationalchip/gx_irr
+- Main implementation: `gx_irr_pt2264.c`
+- Platform wrapper: `gx_irr.c`
+- Kconfig symbol: `CONFIG_GX_IRR`
+- Device-tree compatible string: `nationalchip,gx-irr`
+
+The source registers an input device named `goxceed remote control` and emits Linux `EV_KEY` events through `input_report_key()`. It contains protocol parsing routines including NEC, but that does not establish which protocol the Qmax remote uses.
+
+Important keymap detail: the driver declares a `keymap` module parameter. Its keymap initializer returns without creating mappings if that parameter is absent. Therefore, enabling `CONFIG_GX_IRR` alone is not enough to guarantee usable buttons; we must supply and validate a keymap for the actual remote.
+
+The matching C-SKY device-tree example `gemini_generic.dts` has a `nationalchip,gx-irr` node with a register range, interrupt, and clock properties. These values belong to that example platform and **must not be copied to Qmax** without matching its board documentation or verified hardware data.
+
+The C-SKY upstream `gx66xx_defconfig` already enables `CONFIG_INPUT_EVDEV=y`, which is suitable for exposing input devices as `/dev/input/event*`. It enables USB EHCI/OHCI, but does not list `CONFIG_USB_HID`; our custom config should explicitly enable USB HID + generic HID if we decide to offer optional USB keyboard/gamepad input. A related NationalChip `taurus_softap_defconfig` enables `CONFIG_GX_IRR=y` but has evdev disabled, showing why both the IR driver and the event interface must be checked.
+
+References:
+- Driver Kconfig: https://github.com/jason-go/RDK-V-linux-4.9.y/blob/master/drivers/misc/nationalchip/Kconfig
+- Driver implementation: https://github.com/jason-go/RDK-V-linux-4.9.y/blob/master/drivers/misc/nationalchip/gx_irr/gx_irr_pt2264.c
+- Platform wrapper: https://github.com/jason-go/RDK-V-linux-4.9.y/blob/master/drivers/misc/nationalchip/gx_irr/gx_irr.c
+- Example device tree: https://github.com/jason-go/RDK-V-linux-4.9.y/blob/master/arch/csky/boot/dts/gemini_generic.dts
+- C-SKY GX66xx defconfig: https://github.com/c-sky/linux-4.9.y/blob/master/arch/csky/configs/gx66xx_defconfig
+- Related config with GX_IRR enabled: https://github.com/jason-go/RDK-V-linux-4.9.y/blob/master/arch/csky/configs/taurus_softap_defconfig
+
+## Updated engineering decision
+
+- Treat the NationalChip GX_IRR source as a candidate driver to port into the C-SKY kernel branch, not as a ready-made Qmax driver.
+- Do not transplant the example device-tree address, interrupt, or clock values to Qmax.
+- Keep the original remote as the required primary controller.
+- Add an explicit keymap configuration and a remote-test screen before declaring remote support complete.
+- Enable evdev and optional USB HID in our own kernel config; do not rely on defaults from unrelated board configs.
+- The next blocker is Qmax-specific IR hardware description (register/IRQ/clock/pin routing) and actual handset scancode/keymap validation.
