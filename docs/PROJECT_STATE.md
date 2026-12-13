@@ -253,3 +253,11 @@ Important limits:
 - No actual Qmax cross compiler/toolchain or bootable kernel/rootfs image has been produced.
 - Do not attempt installation or serial flashing from this prototype.
 - CI run was triggered for commit 79516c3e82e2ce226894bde9c9c89d446a9baad1 and was queued at last inspection; don't report build success until the run completes successfully.
+
+
+### CI verification update — 2026-12-13
+
+- Initial framebuffer build workflow exposed two compiler warnings treated as errors (font loop indentation and evdev path truncation).
+- Both were corrected.
+- GitHub Actions run for commit `37a5d8de91cda09eda537059f9d3be1a418f1920` completed with **success**: Snake core tests passed and the generic Linux framebuffer application compiled successfully on Ubuntu.
+- This verifies host compilation only. It is not a C-SKY cross-build and does not validate framebuffer, IR, or boot compatibility on Qmax.
