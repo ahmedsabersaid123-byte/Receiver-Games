@@ -19,15 +19,12 @@ fi
 git -C "$BUILDROOT_DIR" fetch --depth 1 origin "$BUILDROOT_REF"
 git -C "$BUILDROOT_DIR" checkout --detach FETCH_HEAD
 
-make -C "$BUILDROOT_DIR" \
-  BR2_EXTERNAL="$ROOT/buildroot-external" \
-  O="$OUTPUT_DIR" \
-  qmax_userspace_smoke_defconfig
+# This older Buildroot branch re-enters make to normalize the build
+# environment. Export BR2_EXTERNAL so it survives that recursive make.
+export BR2_EXTERNAL="$ROOT/buildroot-external"
 
-make -C "$BUILDROOT_DIR" \
-  BR2_EXTERNAL="$ROOT/buildroot-external" \
-  O="$OUTPUT_DIR" \
-  -j"${JOBS:-2}"
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" qmax_userspace_smoke_defconfig
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" -j"${JOBS:-2}"
 
 echo
 echo "Userspace smoke build finished."
