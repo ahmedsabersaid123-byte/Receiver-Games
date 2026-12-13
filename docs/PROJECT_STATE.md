@@ -115,3 +115,12 @@
 - مخطط لوحة تطوير GX6605S المنشور يبيّن إشارة IR على الشريحة منفصلة عن أزرار GPIO. لكنه ليس مخطط Qmax ولا يُستخدم لتحديد أطراف فعلية على بوردة الرسيفر.
 - التقرير: [reports/qmax_remote_first_input_research_20261213.md](../reports/qmax_remote_first_input_research_20261213.md)
 - مخطط المرجع: https://dvbpro.ru/wp-content/uploads/2017/10/NOT_RECEIVER_Board_NationalChip_GX6605S_diagram_scheme_pcbv1.1.pdf
+
+
+### توضيح سجل الإقلاع المرجعي للريموت
+
+- عند فتح Issue الخاص بسجل GX6605S كاملًا، ظهر أن الجهاز المذكور كان Generic board بمعالج GX6605S ويعمل بنواة Linux 2.6.27.55.
+- سطر Kernel command line يتضمن `chipid=0x6605`، وبعده يظهر `gx_chip_id: 0x6605` ثم يسجل Nationalchip IRR جهاز الإدخال. ده يفسر آلية تعريف الشريحة التي يعتمد عليها كود GX_IRR المرشح.
+- صاحب السجل ذكر أيضًا اختلاف نوع الـ tuner عن جهازه، لذلك نستخدم السجل كدليل على وجود IRR driver في جهاز من عائلة GX6605S فقط، وليس كإثبات تطابق كامل مع Qmax.
+- المصدر: https://github.com/McMCCRU/gx6605s_linux_fw_build/issues/3
+- التقرير: [reports/qmax_remote_first_input_research_20261213.md](../reports/qmax_remote_first_input_research_20261213.md)
