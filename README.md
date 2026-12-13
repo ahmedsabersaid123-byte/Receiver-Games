@@ -39,6 +39,6 @@ bash tools/inspect_firmware.sh ~/storage/downloads/MST-999-H2-MINI_V3.55_0311202
 
 السكريبت يقرأ الملف فقط ويكتب تقريرًا نصيًا داخل `reports/`. لا يقوم بتعديل الفيرموير أو الرسيفر.
 
-## الحالة
+## أول مكوّن للعبة
 
-راجع [حالة المشروع](docs/PROJECT_STATE.md) قبل تنفيذ أي خطوة جديدة.
+أُضيفت نواة لعبة Snake بلغة C واختباراتها داخل `apps/receiver-games/`. هذه نواة منطقية فقط؛ لم تكتمل بعد واجهة HDMI أو ربط الريموت أو صورة الإقلاع. راجع `apps/receiver-games/README.md` و[حالة المشروع](docs/PROJECT_STATE.md) قبل أي خطوة جديدة.
