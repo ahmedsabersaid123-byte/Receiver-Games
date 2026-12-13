@@ -1,0 +1,76 @@
+name: C-SKY cross-build Snake
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "games/**"
+      - ".github/workflows/csky-cross-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  csky-cross-build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out Receiver Games
+        uses: actions/checkout@v4
+
+      - name: Install the NationalChip C-SKY toolchain from its signed PPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y software-properties-common file binutils
+          sudo add-apt-repository -y ppa:nationalchip-repo/gxtools
+          # The PPA has no Jammy Release; test its older Focal suite explicitly.
+          source_file="$(find /etc/apt/sources.list.d -maxdepth 1 -name '*nationalchip*' -print -quit)"
+          test -n "$source_file"
+          sudo sed -i 's/ jammy main/ focal main/' "$source_file"
+          sudo apt-get update
+          apt-cache policy csky-linux-tools-uclibc-2.8.01
+          sudo apt-get install -y csky-linux-tools-uclibc-2.8.01
+          compiler="$(find /opt/gxtools \( -type f -o -type l \) -name csky-linux-gcc -print -quit)"
+          test -n "$compiler"
+          test -x "$compiler"
+          echo "CSKY_COMPILER=$compiler" >> "$GITHUB_ENV"
+          echo "Compiler: $compiler"
+          "$compiler" -dumpmachine | tee compiler-target.txt
+          grep -qi csky compiler-target.txt
+          "$compiler" --version | head -n 1 | tee compiler-version.txt
+          sha256sum "$compiler" | tee compiler-sha256.txt
+
+      - name: Cross-compile Snake for the GX6605S C-SKY target
+        shell: bash
+        run: |
+          set -euo pipefail
+          prefix="${CSKY_COMPILER%gcc}"
+          make -C games clean all CROSS_COMPILE="$prefix" CFLAGS="-O2 -Wall -Wextra -Werror"
+          readelf -h games/receiver-snake | tee elf-header.txt
+          grep -qi 'C-SKY' elf-header.txt
+          file games/receiver-snake
+          {
+            echo "Toolchain: NationalChip csky-linux-tools-uclibc-2.8.01 PPA (Focal suite)"
+            echo "Compiler target: $(cat compiler-target.txt)"
+            echo "Compiler version: $(cat compiler-version.txt)"
+            echo "Compiler SHA-256:"
+            cat compiler-sha256.txt
+            echo "Game binary SHA-256:"
+            sha256sum games/receiver-snake
+          } > build-info.txt
+
+      - name: Upload C-SKY game binary (not receiver firmware)
+        uses: actions/upload-artifact@v4
+        with:
+          name: receiver-snake-csky-nationalchip
+          path: |
+            games/receiver-snake
+            build-info.txt
+            compiler-target.txt
+            compiler-version.txt
+            compiler-sha256.txt
+            elf-header.txt
+          if-no-files-found: error
+          retention-days: 14

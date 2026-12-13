@@ -63,7 +63,7 @@
 
 ## الخطوة الحالية
 
-تأكيد رقم مراجعة PCB وهوية شريحة SPI على بوردة المستخدم من الأدلة المتاحة، ثم فحص مسار الإقلاع ووجود طريقة اختبار مؤقتة غير مدمرة. بعد ذلك يمكن إعداد اختبار build-only لا يحتوي على أي وظيفة كتابة إلى SPI. لا تُبنى صورة Qmax قابلة للإقلاع قبل توثيق تهيئة الذاكرة وواجهات HDMI/IR/USB الخاصة باللوحة.
+تم تجهيز مسار CI موحد لبناء أداة C-SKY من إعداد Buildroot المرجعي ثم بناء لعبة Snake كملف ELF لمعمارية C-SKY. بعد نجاح هذا الاختبار، تكون المرحلة التالية دراسة تعريفات HDMI/framebuffer وUSB/evdev وIR على لوحة Qmax نفسها، وتحديد طريقة اختبار مؤقتة غير مدمرة. لا تُبنى صورة Qmax قابلة للإقلاع قبل توثيق تهيئة الذاكرة وواجهات اللوحة ومسار الإقلاع.
 
 ## ممنوع في المرحلة الحالية
 
@@ -85,3 +85,22 @@
 - Added `.github/workflows/native-game-check.yml` for host compiler smoke checks. Host compilation does not establish C-SKY target compatibility.
 - Added `docs/GX6605S_BUILD_BASELINE.md` with source references, board differences, and the implementation order.
 - Not yet built with a C-SKY cross-compiler, not run on Qmax, and no receiver boot image has been produced. Qmax DTS and USB boot support remain unverified.
+
+
+## C-SKY cross-build pipeline – 2026-12-13
+
+- The first Buildroot-internal toolchain route failed before cross-compilation: archived host-m4/gnulib sources are incompatible with the current Ubuntu runner. The latest failure was `freadahead.c:92`; no C-SKY game binary was produced by those runs.
+- Switched `.github/workflows/csky-cross-build.yml` on branch `ci/csky-cross-build` to the C-SKY external toolchain package referenced by the GX6605S Buildroot source.
+- Toolchain archive: `csky-linux-tools-x86_64-uclibc-linux-4.9.56-20171205.tar.gz`, from the `c-sky/tools` repository. The Buildroot reference provides SHA-256 `2988cf692b3513aad0fed254093ca64cdd0eae6b2e98d90ffa9a685daef6a7f6`; the workflow checks it before extraction.
+- This package is the CK610 / C-SKY ABI V1 toolchain family according to the reference Buildroot makefile. This is an architecture/toolchain match to the GX6605S development reference, not proof of the Qmax board's complete software ABI or runtime compatibility.
+- New workflow commit: `0d5a014b5a6c19b84226b0e01cf55a7514e58720`. The GitHub connector did not return a workflow run for this commit yet, so the new pipeline is not validated and no C-SKY binary is claimed.
+- If the workflow passes, it will upload only the Snake ELF and compiler/build metadata. It will not create a Qmax firmware image or write to receiver storage.
+- Qmax HDMI/framebuffer, USB, IR/evdev, and boot path remain unverified. Do not merge PR #2 or attempt receiver installation based only on a successful compiler check.
+
+
+## نتيجة فشل تنزيل أداة C-SKY – 2026-12-13
+
+- تم فحص GitHub Actions run #5 (`49057173871`) للـ commit `0d5a014`: خطوة تنزيل الحزمة توقفت برسالة HTTP 404 من `github.com/c-sky/tools`. لم تبدأ الترجمة ولم ينتج ملف ELF.
+- فُحص مستودع `c-sky/tools` الحالي، ولم تعد الحزمة التاريخية المشار إليها موجودة في ملفات المستودع؛ لا يصح إبقاء الرابط على أنه مصدر تنزيل صالح.
+- ظهر مسار بديل خاص بأدوات NationalChip: مشروع `McMCCRU/minisatip-gx` يذكر حزمة `csky-linux-tools-uclibc-2.8.01` من PPA باسم `nationalchip-repo/gxtools`، ويستخدم `csky-linux-gcc` مع target `csky-linux`. هذا دليل على وجود toolchain vendor في منظومة GX، لكنه ليس تحققًا من أن الحزمة ما زالت متاحة أو تعمل على Ubuntu runner الحالي؛ لم نستخدمها ولم نبنِ بها بعد.
+- الإجراء التالي الصحيح: التحقق من توفر حزمة NationalChip وتوافقها مع بيئة CI، ثم اختبار ترجمة Snake وقراءة ELF target. لا تعتمد على نجاح تجميعة host ولا تنفّذ تثبيتًا على Qmax قبل ذلك.
