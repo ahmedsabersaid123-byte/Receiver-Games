@@ -30,6 +30,9 @@ jobs:
 
       - name: Generate the C-SKY Linux toolchain
         run: |
+          # Some archived Buildroot mirrors lose executable mode bits on helper scripts.
+          chmod +x buildroot-src/support/scripts/br2-external
+          test -x buildroot-src/support/scripts/br2-external
           make -C buildroot-src csky_gx6605s_fbcon_br_defconfig
           make -C buildroot-src -j2 toolchain
 
