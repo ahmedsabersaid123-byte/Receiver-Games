@@ -52,3 +52,16 @@ A verified test pattern on HDMI, booted without modifying SPI flash. The first g
 - No flashing, erasing, partition writing, OTP access, or unknown bootloader commands.
 - A source saying “GX6605S supports USB boot” is not proof that this Qmax board does.
 - A successful cross-compile is not proof that the image boots on the receiver.
+
+
+## Buildroot reference image structure
+
+The C-SKY quick-run guide describes the generated `usb.img` as a complete USB-disk image composed of a FAT boot partition containing `uImage` (Linux kernel) and `gx6605s.dtb` (device tree), plus an ext2/ext4 root filesystem image. It also documents a separate `csky_gx6605s_fbcon_defconfig` intended for HDMI framebuffer console output, while the default defconfig uses serial console.
+
+Source: https://github.com/c-sky/c-sky.github.io/blob/master/docs/quick-run.md
+
+This gives us a concrete reference architecture for a later Qmax Buildroot port: kernel + Qmax-specific device tree + root filesystem, with HDMI framebuffer enabled. It is not a ready-to-use image: the reference DTB, bootloader assumptions, DRAM settings, HDMI mode and USB behavior belong to the C-SKY development board and must be replaced/validated for Qmax.
+
+## Updated priority
+
+A Buildroot/Linux USB image is currently a more evidence-backed path to a multi-game platform than trying to adapt the XBOOT SPI startup path first. Keep XBOOT graphics code as a possible reference, but investigate the C-SKY Buildroot kernel/device-tree path as the primary route. No image is yet Qmax-compatible.
