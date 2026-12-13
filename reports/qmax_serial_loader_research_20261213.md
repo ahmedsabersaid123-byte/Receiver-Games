@@ -57,3 +57,14 @@ Find a trustworthy pinout/electrical-level reference for the exact Qmax MST-999 
 ## Conclusion
 
 Serial service loading is now a **credible route worth pursuing**, not a guess. It is not yet a verified safe route on this exact receiver, and it does not yet prove that a custom XBOOT build can be launched or installed.
+
+## Additional cross-check found
+
+A second receiver-software archive independently lists **Qmax H2 Mini** in the compatible-device list for GXDownloader_boot_V1.0.3.2:
+https://masrawysat.com/loader/49/gxdownloader-boot-v1-0-3-2-gx6605s
+
+The public C-SKY tools repository contains the GX6605S generic SPI helper file referenced by this loader family:
+https://github.com/c-sky/tools/blob/master/gx6605s/gx6605s-generic-sflash.boot
+The related GX6605S README describes a serial-downloader workflow for a 4 MiB SPI development-board image. This is evidence of the helper's GX6605S purpose, not proof that its board settings or any supplied image are appropriate for this Qmax unit.
+
+The two community compatibility listings increase confidence that a GX6605S serial service path exists for the H2 Mini product family. They still do not identify the three-pin connector's electrical levels or pin order on this physical unit.
