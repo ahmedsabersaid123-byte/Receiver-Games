@@ -4,31 +4,39 @@ Updated: 2026-12-13
 
 ## Purpose
 
-The workflow `.github/workflows/csky-cross-build.yml` generates the C-SKY Linux toolchain from the GX6605S Buildroot reference project and cross-compiles `games/fb-snake.c`. It is a build-only validation step.
+The workflow `.github/workflows/csky-cross-build.yml` downloads the C-SKY external toolchain package referenced by the GX6605S Buildroot source, verifies its SHA-256, and cross-compiles `games/fb-snake.c`. This is a build-only validation step.
 
-The fetched reference defconfig explicitly selects C-SKY and Buildroot's internal uClibc toolchain (`BR2_csky=y`, `BR2_TOOLCHAIN_BUILDROOT=y`). The upstream project describes its framebuffer configuration as a GX6605S development-board baseline. This is not proof that the Qmax receiver has identical board wiring or boot support.
+## Toolchain source and verification
+
+- Archive: `csky-linux-tools-x86_64-uclibc-linux-4.9.56-20171205.tar.gz`
+- Source location referenced by Buildroot: `https://github.com/c-sky/tools/raw/master/`
+- SHA-256 recorded in the Buildroot reference: `2988cf692b3513aad0fed254093ca64cdd0eae6b2e98d90ffa9a685daef6a7f6`
+- The archive name corresponds to the C-SKY CK610 / ABI V1 toolchain family in the reference Buildroot makefile.
+
+The workflow refuses to continue if the archive checksum does not match, if the compiler is missing, or if the compiler target does not identify C-SKY.
 
 ## Run it
 
 1. Open the repository's **Actions** tab.
 2. Select **C-SKY cross-build Snake**.
-3. Choose **Run workflow** on the `main` branch after this change is merged.
+3. Choose **Run workflow** on branch `ci/csky-cross-build`.
 4. Wait for the job to finish.
-5. Download the `receiver-snake-csky` artifact and inspect `build-info.txt` and `elf-header.txt`.
+5. If successful, download the `receiver-snake-csky-abi-v1` artifact and inspect `build-info.txt`, `compiler-target.txt`, and `elf-header.txt`.
 
 The workflow also runs when files under `games/` or the workflow itself change.
 
 ## What success proves
 
-- Buildroot generated a C-SKY Linux toolchain from the reference defconfig.
-- The Snake program compiled and linked as a C-SKY ELF executable.
-- The workflow recorded the Buildroot source commit, compiler target, ELF header, and binary SHA-256.
+- The checksum-verified external C-SKY toolchain can run in the CI environment.
+- The compiler identifies itself as a C-SKY target.
+- The Snake program compiles and links as a C-SKY ELF executable.
+- The workflow records the compiler target/version and binary SHA-256.
 
 ## What success does not prove
 
 - It does not prove the executable runs on the Qmax MST-999 H2 Mini.
-- It does not prove Qmax HDMI/framebuffer, USB, IR, or evdev drivers are supported.
+- It does not prove the Qmax board uses identical ABI/runtime libraries or that its HDMI/framebuffer, USB, IR, or evdev drivers are supported.
 - It does not create or publish a Qmax boot image.
 - It does not write to or modify the receiver.
 
-The workflow intentionally uploads only the game executable and build metadata. It does not upload the development-board `usb.img`, and it does not flash any storage device.
+The workflow uploads only the game executable and build metadata. It does not upload a development-board image and does not flash any storage device.
