@@ -24,10 +24,15 @@ static const uint8_t font[38][7] = {
 };
 static void pixel(RG_Framebuffer *f,int x,int y,uint32_t c){
  if(!f||x<0||y<0||x>=f->width||y>=f->height)return;
+ x += f->xoffset;
+ y += f->yoffset;
  uint8_t *p=f->memory+(unsigned long)y*f->line_length+(unsigned long)x*(f->bpp/8);
- if(f->bpp==32){uint32_t v=0xff000000u|((c&0xffffffu));memcpy(p,&v,4);}
- else if(f->bpp==24){p[0]=c&255;p[1]=(c>>8)&255;p[2]=(c>>16)&255;}
- else if(f->bpp==16){uint16_t v=(uint16_t)((((c>>19)&31)<<11)|(((c>>10)&63)<<5)|((c>>3)&31));memcpy(p,&v,2);}
+ uint32_t v=0;
+ if(f->red_length) v|=(((c>>16)&255u)*((1u<<f->red_length)-1u)/255u)<<f->red_offset;
+ if(f->green_length) v|=(((c>>8)&255u)*((1u<<f->green_length)-1u)/255u)<<f->green_offset;
+ if(f->blue_length) v|=((c&255u)*((1u<<f->blue_length)-1u)/255u)<<f->blue_offset;
+ if(f->transp_length) v|=((1u<<f->transp_length)-1u)<<f->transp_offset;
+ for(int i=0;i<f->bpp/8;i++) p[i]=(uint8_t)(v>>(8*i));
 }
 int rg_fb_open(RG_Framebuffer *f,const char *path){
  memset(f,0,sizeof(*f)); f->fd=open(path?path:"/dev/fb0",O_RDWR); if(f->fd<0)return -1;
@@ -35,6 +40,11 @@ int rg_fb_open(RG_Framebuffer *f,const char *path){
  if(ioctl(f->fd,FBIOGET_FSCREENINFO,&fix)<0||ioctl(f->fd,FBIOGET_VSCREENINFO,&var)<0){close(f->fd);return -1;}
  if(var.bits_per_pixel!=16&&var.bits_per_pixel!=24&&var.bits_per_pixel!=32){close(f->fd);return -1;}
  f->width=var.xres;f->height=var.yres;f->bpp=var.bits_per_pixel;f->line_length=fix.line_length;f->memory_size=fix.smem_len;
+ f->xoffset=var.xoffset;f->yoffset=var.yoffset;
+ f->red_offset=var.red.offset;f->red_length=var.red.length;
+ f->green_offset=var.green.offset;f->green_length=var.green.length;
+ f->blue_offset=var.blue.offset;f->blue_length=var.blue.length;
+ f->transp_offset=var.transp.offset;f->transp_length=var.transp.length;
  f->memory=mmap(0,f->memory_size,PROT_READ|PROT_WRITE,MAP_SHARED,f->fd,0);
  if(f->memory==MAP_FAILED){f->memory=0;close(f->fd);return -1;} return 0;
 }
