@@ -124,3 +124,16 @@
 - صاحب السجل ذكر أيضًا اختلاف نوع الـ tuner عن جهازه، لذلك نستخدم السجل كدليل على وجود IRR driver في جهاز من عائلة GX6605S فقط، وليس كإثبات تطابق كامل مع Qmax.
 - المصدر: https://github.com/McMCCRU/gx6605s_linux_fw_build/issues/3
 - التقرير: [reports/qmax_remote_first_input_research_20261213.md](../reports/qmax_remote_first_input_research_20261213.md)
+
+
+## فحص فيرموير Qmax V3.55 – 2026-12-13
+
+- استلمنا الملف `MST-999-H2-MINI_V3.55_03112026.bin` وفُحص قراءة فقط.
+- الحجم الفعلي: 3,277,056 بايت (`0x320100`، نحو 3.13 MiB).
+- SHA-256: `868ea9d181a129875d38cca230cce02af19272024e5c55a42019f778fc6f6579`.
+- ظهرت نصوص Bootloader مثل `chipid=0x6605` و`GX6605S` و`U-Boot` و`usbdown` و`serialdown` و`ecos.bin.gz`.
+- عند الإزاحة `0x17F00` يوجد جدول داخلي يبدأ بـ`AA BC DE FA` وعدد الأقسام 5، وتظهر أسماء `BOOT` و`TABLE` و`KERNEL` و`ROOT` و`DATA`.
+- لم نجد أسماء IR أو keymap واضحة في النصوص القابلة للبحث، لكن الحمولة لم تُفك بعد؛ لذلك لا نستنتج أن إعداد الريموت غير موجود.
+- لم يتم تشغيل الملف أو تعديله أو تفليشه، ولم نستخدم أداة فك مجهولة.
+- التقرير التفصيلي: [reports/qmax_firmware_v355_static_analysis_20261213.md](../reports/qmax_firmware_v355_static_analysis_20261213.md)
+- الخطوة التالية: تحليل جدول الأقسام واستخراج نسخ مؤقتة للقراءة فقط، ثم فحص ROOT/KERNEL بحثًا عن إعدادات IR. لا تفليش ولا إعادة تغليف.
