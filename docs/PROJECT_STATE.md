@@ -63,7 +63,7 @@
 
 ## الخطوة الحالية
 
-تأكيد رقم مراجعة PCB وهوية شريحة SPI على بوردة المستخدم من الأدلة المتاحة، ثم فحص مسار الإقلاع ووجود طريقة اختبار مؤقتة غير مدمرة. بعد ذلك يمكن إعداد اختبار build-only لا يحتوي على أي وظيفة كتابة إلى SPI. لا تُبنى صورة Qmax قابلة للإقلاع قبل توثيق تهيئة الذاكرة وواجهات HDMI/IR/USB الخاصة باللوحة.
+تم تجهيز مسار CI موحد لبناء أداة C-SKY من إعداد Buildroot المرجعي ثم بناء لعبة Snake كملف ELF لمعمارية C-SKY. بعد نجاح هذا الاختبار، تكون المرحلة التالية دراسة تعريفات HDMI/framebuffer وUSB/evdev وIR على لوحة Qmax نفسها، وتحديد طريقة اختبار مؤقتة غير مدمرة. لا تُبنى صورة Qmax قابلة للإقلاع قبل توثيق تهيئة الذاكرة وواجهات اللوحة ومسار الإقلاع.
 
 ## ممنوع في المرحلة الحالية
 
@@ -85,3 +85,13 @@
 - Added `.github/workflows/native-game-check.yml` for host compiler smoke checks. Host compilation does not establish C-SKY target compatibility.
 - Added `docs/GX6605S_BUILD_BASELINE.md` with source references, board differences, and the implementation order.
 - Not yet built with a C-SKY cross-compiler, not run on Qmax, and no receiver boot image has been produced. Qmax DTS and USB boot support remain unverified.
+
+
+## C-SKY cross-build pipeline – 2026-12-13
+
+- Added `.github/workflows/csky-cross-build.yml` on branch `ci/csky-cross-build`.
+- Workflow clones `Vincenzo-Petrolo/gx6605s_revival`, selects `csky_gx6605s_fbcon_br_defconfig`, and asks Buildroot to generate its internal C-SKY/uClibc toolchain.
+- The workflow locates the generated C-SKY compiler, checks its target triple, cross-compiles `games/fb-snake.c`, and verifies the ELF header identifies C-SKY.
+- The artifact is limited to the Snake executable and build metadata. The workflow does not upload the development-board `usb.img`, does not create a Qmax firmware image, and does not write to any receiver storage.
+- Added `docs/CSKY_CROSS_BUILD.md` with the run procedure and interpretation of results.
+- The cross-build workflow has been added but has not yet completed; its success must be verified from the Actions run before claiming a C-SKY binary exists.
