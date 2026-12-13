@@ -284,3 +284,12 @@ Important limits:
 - Added `buildroot-external/scripts/build-userspace-smoke.sh`, pinned to the C-SKY Buildroot commit, to build the C-SKY userspace package on a Linux build host.
 - This smoke build has not yet been executed. No C-SKY target binary has been generated or run on Qmax.
 - Updated CI to syntax-check the helper script and validate required external-tree files in addition to the native host compile/tests.
+
+
+### Latest CI verification
+
+- Workflow file was corrected after a malformed path-filter edit produced a workflow run with no jobs.
+- Corrected workflow run for commit `03a3aa74dc35172c807a7546093d8bc8ac6d072d` completed successfully.
+- Passed: Snake core tests, native framebuffer app compilation, cleanup, and Buildroot external-tree file/shell-syntax checks.
+- This still does not execute the full pinned C-SKY Buildroot smoke build or produce a Qmax boot image.
+- Reference comparison report: `reports/csky_reference_buildroot_dts_review_20261213.md`.
