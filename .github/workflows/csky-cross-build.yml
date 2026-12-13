@@ -13,73 +13,61 @@ permissions:
 jobs:
   csky-cross-build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 180
+    timeout-minutes: 30
     steps:
       - name: Check out Receiver Games
         uses: actions/checkout@v4
 
-      - name: Install Buildroot host dependencies
+      - name: Install archive and ELF tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential cpio file flex gawk             libncurses-dev libssl-dev rsync unzip wget python3 perl             patch gzip bzip2 xz-utils tar
+          sudo apt-get install -y file binutils xz-utils
 
-      - name: Fetch GX6605S Buildroot baseline
-        run: |
-          git clone --depth 1 https://github.com/Vincenzo-Petrolo/gx6605s_revival.git buildroot-src
-          git -C buildroot-src rev-parse HEAD | tee buildroot-commit.txt
-
-      - name: Generate the C-SKY Linux toolchain
-        run: |
-          # Some archived Buildroot mirrors lose executable mode bits on helper scripts.
-          chmod +x buildroot-src/support/scripts/br2-external
-          test -x buildroot-src/support/scripts/br2-external
-          mkdir -p buildroot-src/output
-          (cd buildroot-src && bash support/scripts/br2-external -m -o output/.br-external.mk)
-          test -f buildroot-src/output/.br-external.mk
-          make -C buildroot-src csky_gx6605s_fbcon_br_defconfig
-
-      - name: Patch archived host-m4 for modern glibc
-        run: |
-          # Buildroot's pinned m4 1.4.18 assumes SIGSTKSZ is a compile-time
-          # constant; modern glibc exposes it as a run-time expression.
-          make -C buildroot-src host-m4-extract
-          patch --batch --forward -d buildroot-src/output/build/host-m4-1.4.18 -p1 \
-            < patches/host-m4/0001-c-stack-stop-using-SIGSTKSZ.patch
-
-      - name: Build the C-SKY toolchain
-        run: make -C buildroot-src -j2 toolchain
-
-      - name: Cross-compile Snake for C-SKY
+      - name: Download and verify the official C-SKY ABI V1 toolchain
         shell: bash
         run: |
           set -euo pipefail
-          compiler="$(find buildroot-src/output/host/bin -maxdepth 1 -name '*gcc' -print | grep -E 'csky.*gcc$' | head -n 1)"
+          archive="csky-linux-tools-x86_64-uclibc-linux-4.9.56-20171205.tar.gz"
+          url="https://github.com/c-sky/tools/raw/master/${archive}"
+          curl --fail --location --retry 3 --output "$archive" "$url"
+          echo "2988cf692b3513aad0fed254093ca64cdd0eae6b2e98d90ffa9a685daef6a7f6  $archive" | sha256sum --check
+          mkdir -p csky-toolchain
+          tar -xzf "$archive" -C csky-toolchain
+          compiler="$(find csky-toolchain -type f -name csky-linux-gcc -print -quit)"
           test -n "$compiler"
-          target="$("$compiler" -dumpmachine)"
+          chmod +x "$compiler"
+          echo "CSKY_COMPILER=$compiler" >> "$GITHUB_ENV"
           echo "Compiler: $compiler"
-          echo "Target: $target"
-          case "$target" in
-            *csky*) ;;
-            *) echo "Refusing non-C-SKY compiler: $target"; exit 1 ;;
-          esac
-          prefix="${compiler%gcc}"
-          make -C games clean all CROSS_COMPILE="$prefix"
+          "$compiler" -dumpmachine | tee compiler-target.txt
+          grep -qi csky compiler-target.txt
+          "$compiler" --version | head -n 1 | tee compiler-version.txt
+
+      - name: Cross-compile Snake for C-SKY ABI V1
+        shell: bash
+        run: |
+          set -euo pipefail
+          prefix="${CSKY_COMPILER%gcc}"
+          make -C games clean all CROSS_COMPILE="$prefix" CFLAGS="-O2 -Wall -Wextra -Werror -mno-stm"
           readelf -h games/receiver-snake | tee elf-header.txt
           grep -qi 'C-SKY' elf-header.txt
+          file games/receiver-snake
           {
-            echo "Buildroot commit: $(cat buildroot-commit.txt)"
-            echo "Compiler target: $target"
-            "$compiler" --version | head -n 1
+            echo "Toolchain: C-SKY official external toolchain"
+            echo "ABI family: C-SKY ABI V1 / CK610 toolchain package"
+            echo "Compiler target: $(cat compiler-target.txt)"
+            echo "Compiler version: $(cat compiler-version.txt)"
             sha256sum games/receiver-snake
           } > build-info.txt
 
-      - name: Upload C-SKY game binary (not a receiver firmware)
+      - name: Upload C-SKY game binary (not receiver firmware)
         uses: actions/upload-artifact@v4
         with:
-          name: receiver-snake-csky
+          name: receiver-snake-csky-abi-v1
           path: |
             games/receiver-snake
             build-info.txt
+            compiler-target.txt
+            compiler-version.txt
             elf-header.txt
           if-no-files-found: error
           retention-days: 14
