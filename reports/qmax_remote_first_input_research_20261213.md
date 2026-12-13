@@ -118,3 +118,35 @@ The IR driver also calls `gx_chip_id_probe()`. That helper exists in the Nationa
 ## Revised blocker
 
 We have found the likely driver family and its input-event behavior, but still do not have a proven GX6605S/Qmax device-tree description for the IR block. The next engineering task is to obtain the correct IR node parameters for this exact SoC/board revision (or identify them from trusted matching source/firmware documentation) before adding the driver to a boot image. No register address, IRQ, clock, or pin mux should be guessed.
+
+
+## New diagnostic path: read decoded remote codes before assigning a keymap
+
+The NationalChip driver source provides a useful discovery path:
+
+- Its IRQ handler decodes an IR packet into `info->key_code` and pushes that 32-bit value into an internal FIFO **before** looking up the configured keymap.
+- The same driver registers a misc device named `gxirr0`; its read operation drains the FIFO and returns the decoded code.
+- If no keymap parameter is supplied, `irr_keymap_init()` returns without adding mappings and `irr_get_key()` finds no match. In that state, the driver can still place decoded codes in its misc FIFO, while no mapped Linux `EV_KEY` event is emitted.
+- Therefore, once the driver is correctly initialized on a verified board, a small diagnostic program can read the misc device (normally exposed as `/dev/gxirr0`) and display each decoded code. We can then create the keymap for the user's actual remote without guessing its protocol/key values.
+- This is a source-level capability, not a claim that `/dev/gxirr0` exists on the current receiver or that this driver can already initialize on Qmax.
+
+Source implementation: https://github.com/jason-go/RDK-V-linux-4.9.y/blob/master/drivers/misc/nationalchip/gx_irr/gx_irr_pt2264.c
+
+## More precise hardware dependencies
+
+The candidate driver obtains its IR register range from the Device Tree memory resource, the interrupt from the Device Tree IRQ, and both `clock-frequency` and `system-clock-frequency` from Device Tree properties. It then maps the register range and configures the IR divider. The code also calls a chip-identification helper before pin-mux handling.
+
+This confirms that the missing Qmax-specific Device Tree information is a real initialization dependency, not merely a documentation preference. Do not create a guessed node or run this driver against guessed MMIO/IRQ/clock values.
+
+## Reference schematic finding
+
+The published C-SKY GX6605S development-board schematic labels an SoC signal `IR` (pin label 68) and shows the SoC's IR-related signal separately from the user-key GPIOs. This supports the general architecture of an IR receiver signal entering the GX6605S IR input block. It is a reference development-board schematic, not the Qmax PCB schematic; the pin label must not be used as a physical probing/wiring instruction for Qmax.
+
+Source PDF: https://dvbpro.ru/wp-content/uploads/2017/10/NOT_RECEIVER_Board_NationalChip_GX6605S_diagram_scheme_pcbv1.1.pdf (sheet 5 of 6)
+
+## Updated next step
+
+1. Continue searching for a matching Qmax/GX6605S Device Tree or vendor firmware source that supplies the IR register range, interrupt, clocks, and any required pin configuration.
+2. If a safe, matching driver configuration is found, first implement a diagnostic mode that reads decoded codes from the driver's misc FIFO.
+3. Use the actual remote to collect its button codes, then build and validate the keymap.
+4. Only after remote-only menu tests pass, enable the mapped EV_KEY path for the games.
