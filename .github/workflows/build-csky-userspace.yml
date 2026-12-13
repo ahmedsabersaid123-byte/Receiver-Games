@@ -1,0 +1,40 @@
+name: C-SKY userspace smoke build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [qmax-port-prep]
+    paths:
+      - "apps/receiver-games/**"
+      - "buildroot-external/**"
+      - ".github/workflows/build-csky-userspace.yml"
+
+jobs:
+  build-userspace:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: qmax-port-prep
+      - name: Install Buildroot host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc cpio file g++ git libncurses-dev python3 rsync unzip wget
+      - name: Build C-SKY CK610 userspace
+        env:
+          JOBS: "2"
+        run: bash buildroot-external/scripts/build-userspace-smoke.sh /tmp/receiver-games-csky-buildroot /tmp/receiver-games-csky-output
+      - name: Verify target application exists
+        run: |
+          test -s /tmp/receiver-games-csky-output/target/usr/bin/receiver-games
+          file /tmp/receiver-games-csky-output/target/usr/bin/receiver-games
+      - name: Upload userspace smoke artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: receiver-games-csky-userspace-smoke
+          if-no-files-found: error
+          path: |
+            /tmp/receiver-games-csky-output/target/usr/bin/receiver-games
+            /tmp/receiver-games-csky-output/images/rootfs.tar
+            /tmp/receiver-games-csky-output/.config
