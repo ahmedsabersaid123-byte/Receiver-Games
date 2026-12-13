@@ -261,3 +261,16 @@ Important limits:
 - Both were corrected.
 - GitHub Actions run for commit `37a5d8de91cda09eda537059f9d3be1a418f1920` completed with **success**: Snake core tests passed and the generic Linux framebuffer application compiled successfully on Ubuntu.
 - This verifies host compilation only. It is not a C-SKY cross-build and does not validate framebuffer, IR, or boot compatibility on Qmax.
+
+
+## Buildroot integration and Qmax board skeleton — 2026-12-13
+
+- Added `buildroot-external/` as a Buildroot external tree named `RECEIVER_GAMES`.
+- Added package `BR2_PACKAGE_RECEIVER_GAMES`; its local-source recipe cross-compiles the existing framebuffer app with Buildroot's `TARGET_CC` and installs `/usr/bin/receiver-games`.
+- Added MIT license file for the app and connected the Buildroot package's license metadata to it.
+- Added `buildroot-external/board/qmax/mst999-h2-mini/` bring-up notes and a generic Linux feature fragment for framebuffer, evdev, and optional HID.
+- The package recipe is independent of Qmax board support: a matching C-SKY toolchain and working fbdev/evdev kernel are still required.
+- Improved framebuffer pixel output to use the active framebuffer's reported RGB/transparency bitfields and x/y offsets instead of assuming RGB565/888 layout.
+- No Qmax-specific DTS, DRAM initialization, HDMI registers, IR IRQ/MMIO/clocks, bootloader config, or flash-write recipe has been added. This is intentional.
+- No Qmax defconfig or bootable image exists yet. The reference GX6605S dev-board defconfig/DTS is not used as a substitute.
+- Next technical gate: select/pin a reproducible Buildroot+C-SKY toolchain source, then obtain Qmax-specific memory/display/IR data from the exact board or matching firmware/source. Only then can a Qmax kernel and temporary-boot test image be produced.
