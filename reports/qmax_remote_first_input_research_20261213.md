@@ -1,0 +1,69 @@
+# Remote-control-first input plan for Qmax GX6605S
+
+Date: 2026-12-13
+Branch: qmax-port-prep
+
+## User requirement
+
+- The original receiver remote is the **primary and mandatory** game controller.
+- USB keyboard/gamepad/mouse support is optional secondary input.
+- The game menu and all core navigation must remain usable with the remote alone.
+
+## Strong GX6605S evidence
+
+A public GX6605S Linux firmware build issue includes a real boot log from a GX6605S receiver. The log reports:
+
+```
+Nationalchip IRR Driver
+input: goxceed remote control as /class/input/input0
+```
+
+This is direct evidence that at least one GX6605S Linux kernel build has a NationalChip IR receiver driver that registers a Linux input device. It is not proof that the same binary, driver revision, remote scancodes, or board configuration works on this Qmax PCB.
+
+Source: https://github.com/McMCCRU/gx6605s_linux_fw_build/issues/3
+
+The C-SKY GX6605S development board documents USB EHCI/OHCI and HDMI framebuffer support, and its quick-start uses a USB keyboard. This supports USB as an optional secondary input path on the reference board, not a Qmax-specific guarantee.
+
+Source: https://c-sky.github.io/docs/gx6605s.html
+
+## Linux input architecture
+
+Use the Linux input subsystem as the common interface:
+- IR receiver driver registers the remote as an input device.
+- Remote scancodes are mapped to standard key codes (KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_OK, KEY_BACK, KEY_MENU, etc.).
+- The game/menu reads input events through evdev (/dev/input/eventX) or an equivalent input library.
+- USB HID keyboard/gamepad drivers register additional input devices through the same input layer.
+
+Linux RC core documentation explains scancodes, protocol decoding, keymap mapping and repeat handling. NEC is common, but the Qmax remote protocol must be discovered rather than assumed.
+
+Source: https://www.kernel.org/doc/html/v6.15/driver-api/media/rc-core.html
+
+## Required implementation behavior
+
+1. Boot to a menu navigable with remote only.
+2. Support directional navigation, OK/select, Back/Exit, Menu and Play/Pause where available.
+3. Handle IR repeat codes so holding a direction repeats at a controlled rate; avoid assuming keyboard-style key-up events.
+4. Make key mapping configurable, because Qmax remotes and firmware variants may differ.
+5. Provide an on-screen remote test page showing received key names/scancodes to identify the actual handset mapping.
+6. USB keyboard/gamepad support is optional and must not block boot or menu use if no USB device is connected.
+7. Use a unified input abstraction so IR and USB controls can operate the same menu/game actions.
+
+## Important conflict / caveat
+
+The firmware builder repository README says its SAT>IP image has no video, remote control or menu support. However, an issue boot log from a GX6605S receiver shows the NationalChip IRR driver registering an input device. Therefore, reuse the log as proof that an IR driver exists in at least one GX6605S kernel configuration, but do not claim that the full SAT>IP image provides a usable game remote or that the driver is already integrated in our target Buildroot branch.
+
+## Next research tasks
+
+- Inspect the GX6605S kernel source/config for the NationalChip IRR driver and identify its source path and Kconfig symbol.
+- Inspect device-tree or board setup for IR pin/clock/interrupt configuration. Do not infer the pin from the front-panel cable labels.
+- Determine how the IR driver exposes input events and whether a remote keymap is built in or supplied separately.
+- Inspect C-SKY Buildroot defconfig for USB HID keyboard and gamepad support as optional features.
+- Keep Qmax-specific hardware parameters marked unknown until corroborated by its exact board revision/source.
+
+## Acceptance tests
+
+- With no USB accessories attached, the original remote can navigate the full menu.
+- Every required remote key is identified and mapped correctly.
+- Holding a direction repeats smoothly without runaway navigation.
+- A USB keyboard, if attached, can optionally navigate the same menu.
+- No USB accessory is required to start or play the first game.
