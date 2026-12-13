@@ -233,3 +233,23 @@
   - `apps/receiver-games/README.md`
 - **حدود الإنجاز الحالي:** هذه نواة قواعد اللعبة فقط، وليست شاشة لعبة مكتملة أو قائمة رئيسية أو صورة نظام قابلة للإقلاع. لم تُنفّذ بعد طبقة الرسم على HDMI ولا ربط الريموت الفعلي ولا معايرة IR. لم يظهر تشغيل CI بعد لحظة إضافة الـworkflow؛ لذلك لا نسجل الاختبارات على أنها نجحت حتى يظهر سجل تشغيل ناجح.
 - الخطوة البرمجية التالية: واجهة framebuffer بسيطة للقائمة واللعبة، مع فصل مصدر الإدخال عن منطق اللعبة. ربط الريموت لن يُعتمد قبل إثبات تعريف IR وقراءة الأكواد الفعلية على Qmax.
+
+
+## Integrated framebuffer application milestone — 2026-12-13
+
+Added a first generic Linux framebuffer application under `apps/receiver-games/platform/`:
+- Main menu with Snake, remote calibration, input test, and exit.
+- Snake board and score rendered directly through Linux fbdev (`/dev/fb0`).
+- Input discovery through Linux evdev (`/dev/input/event*`).
+- On-screen five-action calibration (UP/DOWN/LEFT/RIGHT/OK), requiring two distinct key-down events per action and saving Linux key codes to `RG_CONFIG` or `/home/gx/receiver-games-controls.cfg`.
+- Build command: `make -C apps/receiver-games/platform`.
+- Existing core tests: `make -C apps/receiver-games/core test`.
+- GitHub Actions workflow now tests the game core and compiles the framebuffer application.
+
+Important limits:
+- This is a generic Linux fbdev/evdev prototype, not an XBOOT/eCos app and not a Qmax boot image.
+- Calibration can only capture buttons if the running kernel already exposes the IR remote through evdev. It does not read raw NationalChip IR FIFO data and does not replace the still-unported GX_IRR driver.
+- The target's framebuffer pixel format, fbdev presence, evdev device permissions, IR device tree/IRQ/clocks, and actual remote events remain unverified on Qmax.
+- No actual Qmax cross compiler/toolchain or bootable kernel/rootfs image has been produced.
+- Do not attempt installation or serial flashing from this prototype.
+- CI run was triggered for commit 79516c3e82e2ce226894bde9c9c89d446a9baad1 and was queued at last inspection; don't report build success until the run completes successfully.
