@@ -13,6 +13,23 @@ Public GX6605S firmware-editing references describe a vendor-family workflow:
 
 This is materially closer to the user's goal than building a new Linux image. It does **not** yet prove that arbitrary executable code or a game launcher can be added to this Qmax firmware.
 
+## New important finding: likely eCos application architecture
+
+A separate collection of unpacked GX6605S firmware dumps documents a common architecture in which:
+- KERNEL contains a ROMFS wrapper with an LZMA-compressed `ecos.bin` application;
+- ROOT is a CRAMFS filesystem holding menu/theme/configuration resources;
+- the CRAMFS filesystem is mounted by the application (examples document `/home/gx`).
+
+This is a much stronger lead than assuming the receiver runs Linux. It is still evidence from other GX6605S board/firmware variants, not proof of the exact Qmax V3.55 runtime.
+
+Implication for Receiver Games:
+- Editing ROOT may let us customize visible menu/theme resources.
+- A real Snake/Tetris game needs executable code and input/display access. If Qmax V3.55 also uses the documented eCos layout, the game must integrate with that eCos application/runtime or use an existing app/plugin interface; a Linux ELF or merely dropping a binary into CRAMFS will not work.
+- The opaque KERNEL partition is now the key research target. We need identify its container/compression and application format before deciding how to integrate games.
+
+Reference with multiple GX6605S dumps and partition/application analysis:
+- https://falconskytechpk.com/gx6605s-all-versions-dump
+
 ## Evidence
 
 1. GX6605S unpack/repack guides describe editing ROOT and rebuilding the firmware container:
@@ -33,17 +50,27 @@ These are community/vendor-download references, not an official Qmax SDK or a gu
 - The visible ROOT is not evidence that the launcher executable is stored there; the actual menu/runtime may be in the opaque KERNEL partition or proprietary firmware components.
 - The original image is 3,277,056 bytes and its DATA area appears truncated relative to the partition map previously reported. A repack must not be attempted from an incomplete partition set.
 
+## Firmware container tooling lead
+
+A GX6605S unpack/repack utility is documented as supporting some GX6605S firmware, especially 4 MB variants. Its example log reports partition version 102, six partitions, write-protect enabled, and table CRC32. The author explicitly warns that it does not support every firmware variant and may fail on some 8 MB formats.
+
+Source:
+- https://blog.trackandplay.com/p/software-editing-tools-2020.html
+
+The Qmax firmware's reported partition layout is compatible in broad shape with a 4 MB GX6605S family image, but its actual file is 3,277,056 bytes and the available DATA region appears truncated. Therefore the utility's compatibility with this exact image is **not established**. The correct next engineering milestone is to reproduce a no-change unpack/repack and verify every header, partition boundary, size and checksum offline. No output from this utility should be installed merely because it produces a BIN.
+
 ## Safe engineering sequence
 
 1. Obtain a complete, exact-revision original firmware image and retain it unchanged.
 2. Reproduce unpack -> repack of an **unchanged** image and compare the resulting partition map, sizes, checksums, and headers. Do not install it.
 3. Determine whether ROOT contains editable UI assets that the existing launcher actually loads.
-4. If only theme/text assets are editable, make a harmless visual-only test image and validate the container offline.
-5. Separately determine whether the firmware has a documented plugin/app mechanism or whether its launcher/runtime can load an added game executable. Do not assume that adding a binary file to CRAMFS makes it executable.
+4. Identify the KERNEL container and whether it contains eCos or another runtime; do not assume Linux.
+5. If the runtime is eCos, determine the supported app integration path and required GX6605S display/IR APIs from matching SDK evidence.
 6. Only after exact-board compatibility and recovery are established should a modified image be considered for device testing.
 
 ## Current status
 
 - Promising route: modify the existing GX6605S firmware container, preserving its original boot/kernel and supported partition structure.
-- Not yet achieved: successful lossless repack of this exact Qmax V3.55 file; confirmed launcher resource format; executable loading; working Snake/Tetris on the receiver.
+- Strong family-level lead: GX6605S firmware may use an eCos application in a compressed KERNEL/ROMFS partition and CRAMFS ROOT for UI resources.
+- Not yet achieved: successful lossless repack of this exact Qmax V3.55 file; confirmed launcher resource format; confirmed eCos/app ABI; executable loading; working Snake/Tetris on the receiver.
 - No modified firmware is supplied by this research note.
