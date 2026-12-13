@@ -2,13 +2,13 @@
 #define RECEIVER_GAMES_INTEGRATION_H
 #include "../launcher/launcher.h"
 
-/* Host-application bridge.
- * The stock receiver application must call these functions from its existing
- * menu/remote/OSD event loop. It must translate its decoded keys to key_t_ and
- * provide the real HAL before opening the module.
+/* Stock-application bridge.
+ * The host supplies a HAL backed by its real OSD and decoded remote events.
  */
 typedef struct { launcher_t launcher; int active; } receiver_games_t;
 
+/* Install the Qmax-specific HAL before opening Games. */
+void receiver_games_bind_hal(const hal_t *hal);
 /* Call when the receiver's Games shortcut/menu action is selected. */
 void receiver_games_open(receiver_games_t *g, uint32_t seed);
 /* Forward decoded remote events while active. Returns 1 while Games owns UI. */
