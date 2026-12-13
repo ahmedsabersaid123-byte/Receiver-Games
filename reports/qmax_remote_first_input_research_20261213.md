@@ -103,3 +103,18 @@ References:
 - Add an explicit keymap configuration and a remote-test screen before declaring remote support complete.
 - Enable evdev and optional USB HID in our own kernel config; do not rely on defaults from unrelated board configs.
 - The next blocker is Qmax-specific IR hardware description (register/IRQ/clock/pin routing) and actual handset scancode/keymap validation.
+
+
+## Portability check against the upstream GX6605S device tree
+
+A direct check of the upstream C-SKY file `arch/csky/boot/dts/gx6605s.dts` found EHCI/OHCI nodes and GPIO buttons for the development board, but **no `gx_irr` / `nationalchip,gx-irr` node**.
+
+Source: https://github.com/c-sky/linux-4.9.y/blob/master/arch/csky/boot/dts/gx6605s.dts
+
+This is a key limitation: the `gemini_generic.dts` IR node found in the separate NationalChip kernel tree is for a different named platform, not proof of the GX6605S/Qmax IR register address, IRQ, or clock. Do not transplant those properties.
+
+The IR driver also calls `gx_chip_id_probe()`. That helper exists in the NationalChip kernel tree's `gx_chip_id.c`, but a search of the upstream C-SKY `linux-4.9.y` tree did not find the same symbol. The helper's GX6605S path also depends on the `chipid=0x6605` kernel command-line value. This is another porting dependency to resolve rather than silently assume.
+
+## Revised blocker
+
+We have found the likely driver family and its input-event behavior, but still do not have a proven GX6605S/Qmax device-tree description for the IR block. The next engineering task is to obtain the correct IR node parameters for this exact SoC/board revision (or identify them from trusted matching source/firmware documentation) before adding the driver to a boot image. No register address, IRQ, clock, or pin mux should be guessed.
