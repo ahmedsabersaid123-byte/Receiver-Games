@@ -59,7 +59,7 @@ A GitHub Actions workflow compiles the game with the host compiler as a source-l
 
 1. Use the reference Buildroot tree and defconfig as a build baseline, preserving its upstream provenance.
 2. Port the device tree only after Qmax board-specific RAM, HDMI/framebuffer, USB, UART, and IR details are established.
-3. Cross-compile the native Snake payload with the matching C-SKY toolchain.
+3. Cross-compile the native Snake payload with the matching C-SKY toolchain (automated workflow added; result pending).
 4. Validate the resulting kernel/userspace and input/framebuffer devices on a known-compatible development target or a non-destructive receiver boot path.
 5. Only call the Qmax image bootable after a real HDMI and input test on the exact receiver board revision.
 
@@ -69,8 +69,8 @@ A GitHub Actions workflow compiles the game with the host compiler as a source-l
 - [x] Located the exact reference DTS and kernel framebuffer configuration.
 - [x] Added a small native framebuffer game payload.
 - [x] Added host-compiler CI smoke-check workflow.
-- [ ] Host CI run has not yet been inspected.
-- [ ] C-SKY cross-compilation has not yet been run.
+- [x] Host CI smoke-check passed on the earlier run (Ubuntu host compiler only).
+- [ ] C-SKY cross-build workflow added; awaiting its first completed run.
 - [ ] Qmax DTS is not yet known.
 - [ ] Qmax USB boot is not confirmed.
 - [ ] No Qmax boot image has been produced or tested.
