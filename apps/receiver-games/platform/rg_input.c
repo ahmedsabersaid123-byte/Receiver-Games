@@ -18,7 +18,7 @@ int rg_input_open(RG_Input *in){
  memset(in,0,sizeof(*in));for(int i=0;i<16;i++)in->fd[i]=-1;
  const char *cfg=getenv("RG_CONFIG");load_map(in,cfg?cfg:"/home/gx/receiver-games-controls.cfg");
  DIR *d=opendir("/dev/input");if(!d)return -1;struct dirent *e;
- while((e=readdir(d))&&in->count<16){if(strncmp(e->d_name,"event",5))continue;char p[128];snprintf(p,sizeof(p),"/dev/input/%s",e->d_name);int fd=open(p,O_RDONLY|O_NONBLOCK);if(fd>=0)in->fd[in->count++]=fd;}
+ while((e=readdir(d))&&in->count<16){if(strncmp(e->d_name,"event",5))continue;char p[512];snprintf(p,sizeof(p),"/dev/input/%.240s",e->d_name);int fd=open(p,O_RDONLY|O_NONBLOCK);if(fd>=0)in->fd[in->count++]=fd;}
  closedir(d);return in->count;
 }
 void rg_input_close(RG_Input *in){for(int i=0;i<in->count;i++)if(in->fd[i]>=0)close(in->fd[i]);in->count=0;}
