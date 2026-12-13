@@ -8,5 +8,5 @@ int rg_input_open(RG_Input *in);
 void rg_input_close(RG_Input *in);
 int rg_input_next(RG_Input *in, int timeout_ms, unsigned short *code);
 int rg_input_action(const RG_Input *in, unsigned short code);
-int rg_input_calibrate(RG_Input *in, const char *path);
+int rg_input_save(const RG_Input *in, const char *path);
 #endif
