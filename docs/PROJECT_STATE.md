@@ -72,3 +72,16 @@
 - توصيل RS232 قبل التحقق من ترتيب TX/RX/GND ومستويات الجهد.
 - التعامل مع أطراف اللوحة وهي موصلة بالطاقة.
 - استخدام إعدادات immortal-sword أو صورة XBOOT الحالية على Qmax كما هي.
+
+
+## Linux build baseline and native game payload – 2026-12-13
+
+- Inspected the full Buildroot source in https://github.com/Vincenzo-Petrolo/gx6605s_revival.
+- Located `configs/csky_gx6605s_fbcon_br_defconfig`: C-SKY target, Linux 4.9.56, GX6605S DTS, framebuffer console, evtest, and Chocolate Doom + shareware WAD packages.
+- Located `board/nationalchip/gx66xx/gx6605s.dts`: development-board memory map, 64MiB RAM at 0x10000000, USB/UART register addresses, and five GPIO buttons mapped to arrow/enter keys. These are not confirmed Qmax wiring or addresses.
+- Located `board/nationalchip/gx66xx/gx66xx.config`: enables `CONFIG_FB_NATIONALCHIP` and framebuffer console.
+- Located `genimage.cfg`: reference USB image has an 8MiB FAT boot partition and a 512MiB ext4 rootfs. It is a development-board USB image, not Qmax firmware.
+- Added native game source `games/fb-snake.c`, Makefile, and README on branch `dev/fb-snake-native`. The game uses Linux fbdev and evdev only; IR works only if a compatible kernel driver exposes remote buttons as input events.
+- Added `.github/workflows/native-game-check.yml` for host compiler smoke checks. Host compilation does not establish C-SKY target compatibility.
+- Added `docs/GX6605S_BUILD_BASELINE.md` with source references, board differences, and the implementation order.
+- Not yet built with a C-SKY cross-compiler, not run on Qmax, and no receiver boot image has been produced. Qmax DTS and USB boot support remain unverified.
