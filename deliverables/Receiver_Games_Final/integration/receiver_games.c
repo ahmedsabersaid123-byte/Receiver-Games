@@ -1,7 +1,12 @@
 #include "receiver_games.h"
 
+/* HAL is defined by the selected platform backend (or host test backend). */
+void receiver_games_bind_hal(const hal_t *hal) {
+  HAL = hal;
+}
+
 void receiver_games_open(receiver_games_t *g, uint32_t seed) {
-  if (!g) return;
+  if (!g || !HAL) return;
   launcher_init_menu(&g->launcher, seed);
   g->active = 1;
 }
