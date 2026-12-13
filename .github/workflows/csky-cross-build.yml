@@ -25,10 +25,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y software-properties-common file binutils
           sudo add-apt-repository -y ppa:nationalchip-repo/gxtools
+          # The PPA has no Jammy Release; test its older Focal suite explicitly.
+          source_file="$(find /etc/apt/sources.list.d -maxdepth 1 -name '*nationalchip*' -print -quit)"
+          test -n "$source_file"
+          sudo sed -i 's/ jammy main/ focal main/' "$source_file"
           sudo apt-get update
           apt-cache policy csky-linux-tools-uclibc-2.8.01
           sudo apt-get install -y csky-linux-tools-uclibc-2.8.01
-          compiler="$(find /opt/gxtools -type f -name csky-linux-gcc -print -quit)"
+          compiler="$(find /opt/gxtools \( -type f -o -type l \) -name csky-linux-gcc -print -quit)"
           test -n "$compiler"
           test -x "$compiler"
           echo "CSKY_COMPILER=$compiler" >> "$GITHUB_ENV"
@@ -48,7 +52,7 @@ jobs:
           grep -qi 'C-SKY' elf-header.txt
           file games/receiver-snake
           {
-            echo "Toolchain: NationalChip csky-linux-tools-uclibc-2.8.01 PPA"
+            echo "Toolchain: NationalChip csky-linux-tools-uclibc-2.8.01 PPA (Focal suite)"
             echo "Compiler target: $(cat compiler-target.txt)"
             echo "Compiler version: $(cat compiler-version.txt)"
             echo "Compiler SHA-256:"
