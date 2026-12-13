@@ -1,0 +1,19 @@
+name: Native game build check
+
+on:
+  push:
+    paths:
+      - "games/**"
+      - ".github/workflows/native-game-check.yml"
+  pull_request:
+    paths:
+      - "games/**"
+      - ".github/workflows/native-game-check.yml"
+
+jobs:
+  host-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native framebuffer game
+        run: make -C games clean all
