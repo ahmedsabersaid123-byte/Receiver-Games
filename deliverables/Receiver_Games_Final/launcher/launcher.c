@@ -4,6 +4,9 @@ void launcher_init(launcher_t*L,uint32_t seed,const irmap_t*saved){
   *L=(launcher_t){0}; L->seed=seed?seed:1;
   if(saved){ L->ir=*saved; L->have_map=1; L->st=S_MENU; } else { irmap_begin(&L->ir); L->st=S_LEARN; }
 }
+void launcher_init_menu(launcher_t*L,uint32_t seed){
+  *L=(launcher_t){0}; L->seed=seed?seed:1; L->have_map=1; L->st=S_MENU;
+}
 static void start_snake(launcher_t*L,uint32_t now){ snake_init(&L->sn,L->seed++); L->st=S_SNAKE; L->last_tick=now; }
 static void start_tetris(launcher_t*L,uint32_t now){ tetris_init(&L->tt,L->seed++); L->st=S_TETRIS; L->last_tick=now; }
 void launcher_on_raw(launcher_t*L,uint32_t raw,uint32_t now){
@@ -15,6 +18,7 @@ void launcher_on_key(launcher_t*L,key_t_ k,uint32_t now){
   switch(L->st){
   case S_LEARN: break;
   case S_MENU:
+    if(k==K_BACK){ L->st=S_EXIT; break; }
     if(k==K_UP||k==K_LEFT) L->sel=(L->sel+1)%2;
     else if(k==K_DOWN||k==K_RIGHT) L->sel=(L->sel+1)%2;
     else if(k==K_OK) L->st=L->sel?S_TETRIS_START:S_SNAKE_START;
@@ -35,6 +39,7 @@ void launcher_on_key(launcher_t*L,key_t_ k,uint32_t now){
     break;
   case S_SNAKE_OVER: if(k==K_OK) start_snake(L,now); else if(k==K_BACK) L->st=S_MENU; break;
   case S_TETRIS_OVER: if(k==K_OK) start_tetris(L,now); else if(k==K_BACK) L->st=S_MENU; break;
+  case S_EXIT: break;
   }
 }
 void launcher_tick(launcher_t*L,uint32_t now){
@@ -62,7 +67,7 @@ void launcher_draw(const launcher_t*L){
     T(130,30,"RECEIVER GAMES",4,FG);
     HAL->fill_rect(120,120+L->sel*70,400,56,0xFF2060C0u);
     T(150,135,"1. SNAKE",3,FG); T(150,205,"2. TETRIS",3,FG);
-    T(100,320,"UP/DOWN select  OK start",2,0xFFA0A0A0u); break;
+    T(100,320,"UP/DOWN select  OK start  BACK exit",2,0xFFA0A0A0u); break;
   case S_SNAKE_START: T(190,100,"SNAKE",5,0xFF40E060u); T(150,220,"OK = start   BACK = menu",2,FG); break;
   case S_TETRIS_START: T(180,100,"TETRIS",5,0xFF40C0FFu); T(150,220,"OK = start   BACK = menu",2,FG); break;
   case S_SNAKE: {
@@ -89,6 +94,7 @@ void launcher_draw(const launcher_t*L){
     T(400,140,"NEXT",2,FG);
     for(int y=0;y<4;y++)for(int x=0;x<4;x++) if(tetris_bit(t->next,0,x,y)) HAL->fill_rect(400+x*c,170+y*c,c-1,c-1,0xFF40E0A0u);
     break; }
+  case S_EXIT: break;
   }
   HAL->present();
 }
