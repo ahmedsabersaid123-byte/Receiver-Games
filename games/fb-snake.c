@@ -39,13 +39,9 @@ typedef struct {
 
 typedef struct { int x, y; } Point;
 
-typedef struct {
-    int fd;
-    struct pollfd pollfd;
-} InputDevice;
 
 static Display display;
-static InputDevice inputs[INPUT_LIMIT];
+static struct pollfd inputs[INPUT_LIMIT];
 static size_t input_count;
 static Point snake[MAX_SNAKE];
 static size_t snake_length;
@@ -159,9 +155,8 @@ static void inputs_open(void) {
         const int fd = open(path, O_RDONLY | O_NONBLOCK);
         if (fd < 0) continue;
         inputs[input_count].fd = fd;
-        inputs[input_count].pollfd.fd = fd;
-        inputs[input_count].pollfd.events = POLLIN;
-        inputs[input_count].pollfd.revents = 0;
+        inputs[input_count].events = POLLIN;
+        inputs[input_count].revents = 0;
         ++input_count;
     }
     if (input_count == 0U)
@@ -219,7 +214,7 @@ static void set_direction(unsigned key) {
 static int read_controls(void) {
     int should_exit = 0;
     for (size_t i = 0; i < input_count; ++i) {
-        if ((inputs[i].pollfd.revents & POLLIN) == 0) continue;
+        if ((inputs[i].revents & POLLIN) == 0) continue;
         struct input_event event;
         while (read(inputs[i].fd, &event, sizeof(event)) == (ssize_t)sizeof(event)) {
             if (event.type != EV_KEY || event.value != 1) continue;
@@ -227,7 +222,7 @@ static int read_controls(void) {
             else if (event.code == KEY_ENTER && game_over) reset_game();
             else if (!game_over) set_direction(event.code);
         }
-        inputs[i].pollfd.revents = 0;
+        inputs[i].revents = 0;
     }
     return should_exit;
 }
@@ -270,7 +265,7 @@ int main(void) {
     int running = 1;
     while (running) {
         const int result = poll(
-            input_count ? &inputs[0].pollfd : NULL,
+            input_count ? &inputs[0] : NULL,
             (nfds_t)input_count, TICK_MS);
         if (result < 0 && errno != EINTR) {
             perror("poll input");
