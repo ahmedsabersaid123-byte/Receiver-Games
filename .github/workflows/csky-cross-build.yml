@@ -37,7 +37,17 @@ jobs:
           (cd buildroot-src && bash support/scripts/br2-external -m -o output/.br-external.mk)
           test -f buildroot-src/output/.br-external.mk
           make -C buildroot-src csky_gx6605s_fbcon_br_defconfig
-          make -C buildroot-src -j2 toolchain
+
+      - name: Patch archived host-m4 for modern glibc
+        run: |
+          # Buildroot's pinned m4 1.4.18 assumes SIGSTKSZ is a compile-time
+          # constant; modern glibc exposes it as a run-time expression.
+          make -C buildroot-src host-m4-extract
+          patch --batch --forward -d buildroot-src/output/build/host-m4-1.4.18 -p1 \
+            < patches/host-m4/0001-c-stack-stop-using-SIGSTKSZ.patch
+
+      - name: Build the C-SKY toolchain
+        run: make -C buildroot-src -j2 toolchain
 
       - name: Cross-compile Snake for C-SKY
         shell: bash
