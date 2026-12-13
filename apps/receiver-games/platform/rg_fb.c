@@ -43,5 +43,13 @@ void rg_fb_clear(RG_Framebuffer *f,uint32_t c){for(int y=0;y<f->height;y++)for(i
 void rg_fb_rect(RG_Framebuffer *f,int x,int y,int w,int h,uint32_t c){for(int j=0;j<h;j++)for(int i=0;i<w;i++)pixel(f,x+i,y+j,c);}
 static int glyph(char c){if(c>='0'&&c<='9')return c-'0';if(c>='A'&&c<='Z')return 10+c-'A';if(c>='a'&&c<='z')return 10+c-'a';if(c=='-')return 37;return 36;}
 void rg_fb_text(RG_Framebuffer *f,int x,int y,const char *s,int z,uint32_t c){
- if(z<1)z=1;for(;*s;s++,x+=6*z){int g=glyph(*s);for(int r=0;r<7;r++)for(int b=0;b<5;b++)if(font[g][r]&(1u<<(4-b)))rg_fb_rect(f,x+b*z,y+r*z,z,z,c);}
+ if(z<1) z=1;
+ for(;*s;s++,x+=6*z){
+  int g=glyph(*s);
+  for(int r=0;r<7;r++){
+   for(int b=0;b<5;b++){
+    if(font[g][r]&(1u<<(4-b))) rg_fb_rect(f,x+b*z,y+r*z,z,z,c);
+   }
+  }
+ }
 }
