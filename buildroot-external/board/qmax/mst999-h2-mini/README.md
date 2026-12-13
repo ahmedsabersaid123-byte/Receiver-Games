@@ -28,3 +28,10 @@ The following Qmax-specific values are not established:
 ## Explicitly not supported yet
 
 This directory is a board-support skeleton, not a finished board port. It intentionally contains no fabricated DTS, DRAM init, IRQ, MMIO, clock, partition, or flash-write settings. It must not be used to produce or flash a Qmax image yet.
+
+## Reference baseline reviewed
+
+The C-SKY development-board comparison is documented in:
+`reports/csky_reference_buildroot_dts_review_20261213.md`.
+
+The reference DTS reports 64 MiB RAM and its own EHCI/OHCI, UART and GPIO setup. None of those values are asserted for this Qmax receiver.
