@@ -96,3 +96,11 @@
 - New workflow commit: `0d5a014b5a6c19b84226b0e01cf55a7514e58720`. The GitHub connector did not return a workflow run for this commit yet, so the new pipeline is not validated and no C-SKY binary is claimed.
 - If the workflow passes, it will upload only the Snake ELF and compiler/build metadata. It will not create a Qmax firmware image or write to receiver storage.
 - Qmax HDMI/framebuffer, USB, IR/evdev, and boot path remain unverified. Do not merge PR #2 or attempt receiver installation based only on a successful compiler check.
+
+
+## نتيجة فشل تنزيل أداة C-SKY – 2026-12-13
+
+- تم فحص GitHub Actions run #5 (`49057173871`) للـ commit `0d5a014`: خطوة تنزيل الحزمة توقفت برسالة HTTP 404 من `github.com/c-sky/tools`. لم تبدأ الترجمة ولم ينتج ملف ELF.
+- فُحص مستودع `c-sky/tools` الحالي، ولم تعد الحزمة التاريخية المشار إليها موجودة في ملفات المستودع؛ لا يصح إبقاء الرابط على أنه مصدر تنزيل صالح.
+- ظهر مسار بديل خاص بأدوات NationalChip: مشروع `McMCCRU/minisatip-gx` يذكر حزمة `csky-linux-tools-uclibc-2.8.01` من PPA باسم `nationalchip-repo/gxtools`، ويستخدم `csky-linux-gcc` مع target `csky-linux`. هذا دليل على وجود toolchain vendor في منظومة GX، لكنه ليس تحققًا من أن الحزمة ما زالت متاحة أو تعمل على Ubuntu runner الحالي؛ لم نستخدمها ولم نبنِ بها بعد.
+- الإجراء التالي الصحيح: التحقق من توفر حزمة NationalChip وتوافقها مع بيئة CI، ثم اختبار ترجمة Snake وقراءة ELF target. لا تعتمد على نجاح تجميعة host ولا تنفّذ تثبيتًا على Qmax قبل ذلك.
