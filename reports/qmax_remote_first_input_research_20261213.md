@@ -150,3 +150,14 @@ Source PDF: https://dvbpro.ru/wp-content/uploads/2017/10/NOT_RECEIVER_Board_Nati
 2. If a safe, matching driver configuration is found, first implement a diagnostic mode that reads decoded codes from the driver's misc FIFO.
 3. Use the actual remote to collect its button codes, then build and validate the keymap.
 4. Only after remote-only menu tests pass, enable the mapped EV_KEY path for the games.
+
+
+## Clarification from the original GX6605S boot log
+
+Opening the full 2023 issue shows the IRR registration line came from a receiver identified in that report as a GX6605S, board type `generic`, running Linux 2.6.27.55. Its kernel command line explicitly includes `chipid=0x6605`, and the log prints `gx_chip_id: 0x6605` before the NationalChip IRR driver registers the input device.
+
+This directly corroborates the chip-ID helper's expected command-line mechanism in the later candidate driver source. It still does not reveal the IR block's Device Tree node for that receiver, nor prove that the Qmax board uses the same IR wiring/configuration.
+
+Source: https://github.com/McMCCRU/gx6605s_linux_fw_build/issues/3
+
+The same issue also shows that the tested generic board was not identical in all peripherals to the user's receiver: the author reports a tuner mismatch. Treat this as SoC-family/driver evidence, not a complete Qmax board match.
