@@ -1,0 +1,30 @@
+name: Receiver Games experimental package
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "deliverables/Receiver_Games_Final/**"
+      - ".github/workflows/experimental-package.yml"
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run game and launcher tests
+        run: make -C deliverables/Receiver_Games_Final test
+      - name: Create experimental source package
+        run: |
+          mkdir -p out
+          zip -r out/Receiver-Games-experimental-source.zip \
+            deliverables/Receiver_Games_Final \
+            docs/GX6605S_BUILD_BASELINE.md
+          sha256sum out/Receiver-Games-experimental-source.zip > out/SHA256SUMS.txt
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Receiver-Games-experimental-source
+          path: out/*
+          if-no-files-found: error
+          retention-days: 30
