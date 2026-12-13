@@ -3,7 +3,7 @@ on:
   push:
     branches: [qmax-port-prep]
     paths:
-      - "apps/receiver-games/**"
+      - "apps/receiver-games/**"\n      - "buildroot-external/**"
       - ".github/workflows/test-snake.yml"
   pull_request:
     paths:
