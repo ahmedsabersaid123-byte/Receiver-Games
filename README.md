@@ -39,6 +39,6 @@ bash tools/inspect_firmware.sh ~/storage/downloads/MST-999-H2-MINI_V3.55_0311202
 
 السكريبت يقرأ الملف فقط ويكتب تقريرًا نصيًا داخل `reports/`. لا يقوم بتعديل الفيرموير أو الرسيفر.
 
-## أول مكوّن للعبة
+## تجهيز نظام الرسيفر\n\nأُضيف Buildroot external tree داخل `buildroot-external/` لتجهيز cross-build لتطبيق اللعبة على C-SKY CK610. إعداد smoke build الحالي يبني userspace فقط ولا ينتج صورة إقلاع Qmax. راجع `buildroot-external/README.md` و`buildroot-external/board/qmax/mst999-h2-mini/README.md`.\n\n## أول مكوّن للعبة
 
 أُضيفت نواة لعبة Snake بلغة C واختباراتها داخل `apps/receiver-games/`. هذه نواة منطقية فقط؛ لم تكتمل بعد واجهة HDMI أو ربط الريموت أو صورة الإقلاع. راجع `apps/receiver-games/README.md` و[حالة المشروع](docs/PROJECT_STATE.md) قبل أي خطوة جديدة.
