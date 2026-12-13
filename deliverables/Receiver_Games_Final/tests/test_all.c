@@ -74,6 +74,7 @@ static void test_launcher(void){
 }
 static void test_host_bridge(void){
   receiver_games_t g={0};
+  receiver_games_bind_hal(&H);
   receiver_games_open(&g,123);
   CHECK(receiver_games_active(&g));
   CHECK(receiver_games_render(&g)==1 && presents>0);
