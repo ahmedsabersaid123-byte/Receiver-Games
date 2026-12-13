@@ -3,6 +3,11 @@
 #include <stdint.h>
 typedef struct {
     int fd, width, height, bpp, line_length;
+    int xoffset, yoffset;
+    unsigned red_offset, red_length;
+    unsigned green_offset, green_length;
+    unsigned blue_offset, blue_length;
+    unsigned transp_offset, transp_length;
     uint8_t *memory;
     unsigned long memory_size;
 } RG_Framebuffer;
